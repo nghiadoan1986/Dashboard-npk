@@ -6414,8 +6414,20 @@ if(sx) sx.onclick=function(){ var bar=document.getElementById("iosSaveBar"); if(
 function makeHandle(name, type, bytes, mod){
   var _bytes=bytes||new Uint8Array(0), _mod=mod||Date.now(), _type=type||"application/octet-stream";
   return {
+    __iosH:1,
     kind:"file",
     name:name||"file.xlsx",
+    _getState:function(){ return {__iosH:1,kind:"file",name:this.name,type:_type,bytes:_bytes,mod:_mod}; },
+    isSameEntry:function(o){
+      if(!o||o.kind!=="file") return Promise.resolve(false);
+      if(o===this) return Promise.resolve(true);
+      if(o.name!==this.name) return Promise.resolve(false);
+      if(typeof o._getState==="function"){
+        var st=o._getState();
+        return Promise.resolve(!!(st&&st.bytes&&st.bytes.length===_bytes.length));
+      }
+      return Promise.resolve(true);
+    },
     queryPermission:function(){ return Promise.resolve("granted"); },
     requestPermission:function(){ return Promise.resolve("granted"); },
     getFile:function(){ return Promise.resolve(new File([_bytes], this.name, {type:_type, lastModified:_mod})); },
@@ -6424,10 +6436,9 @@ function makeHandle(name, type, bytes, mod){
       return Promise.resolve({
         write:async function(data){
           if(data==null) return;
-          if(data instanceof Blob) chunks.push(new Uint8Array(await data.arrayBuffer()));
-          else if(data instanceof Uint8Array) chunks.push(data.slice());
+          if(data instanceof Blob || Object.prototype.toString.call(data)==="[object Blob]") chunks.push(new Uint8Array(await data.arrayBuffer()));
           else if(ArrayBuffer.isView(data)) chunks.push(new Uint8Array(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)));
-          else if(data instanceof ArrayBuffer) chunks.push(new Uint8Array(data.slice(0)));
+          else if(data instanceof ArrayBuffer || Object.prototype.toString.call(data)==="[object ArrayBuffer]") chunks.push(new Uint8Array(data.slice(0)));
           else if(typeof data==="string") chunks.push(new TextEncoder().encode(data));
           else if(data&&data.data!=null) await this.write(data.data);
         },
@@ -6444,18 +6455,54 @@ function makeHandle(name, type, bytes, mod){
     }
   };
 }
+function serializeVal(v){
+  if(!v||typeof v!=="object") return v;
+  if(v.__iosH===1&&typeof v._getState==="function") return v._getState();
+  if(ArrayBuffer.isView(v)) return v;
+  var tag=Object.prototype.toString.call(v);
+  if(tag==="[object ArrayBuffer]"||tag==="[object Blob]"||tag==="[object File]"||tag==="[object Date]") return v;
+  if(Array.isArray(v)) return v.map(serializeVal);
+  if(tag==="[object Object]"){
+    var out={}, ch=false;
+    Object.keys(v).forEach(function(k){ var nv=serializeVal(v[k]); if(nv!==v[k]) ch=true; out[k]=nv; });
+    return ch?out:v;
+  }
+  return v;
+}
+function hydrateVal(v){
+  if(!v||typeof v!=="object") return v;
+  if(v.__iosH===1&&typeof v.name==="string"&&typeof v.getFile!=="function"){
+    var b=v.bytes?new Uint8Array(v.bytes):new Uint8Array(0);
+    return makeHandle(v.name,v.type,b,v.mod);
+  }
+  if(ArrayBuffer.isView(v)) return v;
+  var tag=Object.prototype.toString.call(v);
+  if(tag==="[object ArrayBuffer]"||tag==="[object Blob]"||tag==="[object File]"||tag==="[object Date]") return v;
+  if(Array.isArray(v)) return v.map(hydrateVal);
+  if(tag==="[object Object]"){
+    var out={}, ch=false;
+    Object.keys(v).forEach(function(k){ var nv=hydrateVal(v[k]); if(nv!==v[k]) ch=true; out[k]=nv; });
+    return ch?out:v;
+  }
+  return v;
+}
 function openPicker(opts){
   return new Promise(function(resolve,reject){
     var inp=document.createElement("input");
     inp.type="file";
     inp.multiple=!!(opts&&opts.multiple);
-    var acc=extFromOpts(opts); if(acc) inp.accept=acc;
+    var acc=extFromOpts(opts);
+    /* Trên iOS Files/OneDrive, đặt accept=".xlsm,.xlsx" đôi khi làm mờ file .xlsm nên bỏ lọc khi có .xlsm */
+    if(acc && acc.toLowerCase().indexOf(".xlsm")<0) inp.accept=acc;
     inp.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
     document.body.appendChild(inp);
-    var done=false;
-    function clean(){ window.removeEventListener("focus",onFocus,true); try{ inp.remove(); }catch(e){} }
+    var done=false, fTimer=null;
+    function clean(){ if(fTimer){ clearTimeout(fTimer); fTimer=null; } window.removeEventListener("focus",onFocus,true); try{ inp.remove(); }catch(e){} }
     function abortErr(){ var e=new Error("User aborted"); e.name="AbortError"; return e; }
-    function onFocus(){ setTimeout(function(){ if(!done&&(!inp.files||!inp.files.length)){ done=true; clean(); reject(abortErr()); } },600); }
+    function onFocus(){
+      if(fTimer) clearTimeout(fTimer);
+      fTimer=setTimeout(function(){ if(!done&&(!inp.files||!inp.files.length)){ done=true; clean(); reject(abortErr()); } },5000);
+    }
     inp.addEventListener("cancel",function(){ if(!done){ done=true; clean(); reject(abortErr()); } });
     inp.onchange=async function(){
       if(done) return; done=true;
@@ -6479,11 +6526,41 @@ function savePicker(opts){
   var name=(opts&&opts.suggestedName)||"Dashboard_Export.xlsx";
   return Promise.resolve(makeHandle(name,"application/octet-stream",new Uint8Array(0),Date.now()));
 }
+function patchWin(w){
+  try{
+    if(!w||w.__iosFsPatched) return; w.__iosFsPatched=1;
+    if(!("showOpenFilePicker" in w)) w.showOpenFilePicker=openPicker;
+    if(!("showSaveFilePicker" in w)) w.showSaveFilePicker=savePicker;
+    var OS=w.IDBObjectStore&&w.IDBObjectStore.prototype, RQ=w.IDBRequest&&w.IDBRequest.prototype;
+    if(OS&&RQ&&!OS.__iosP){
+      OS.__iosP=1;
+      var oPut=OS.put, oAdd=OS.add, oGet=OS.get, oGetAll=OS.getAll;
+      var resDesc=Object.getOwnPropertyDescriptor(RQ,"result");
+      OS.put=function(val,key){ return arguments.length>=2?oPut.call(this,serializeVal(val),key):oPut.call(this,serializeVal(val)); };
+      OS.add=function(val,key){ return arguments.length>=2?oAdd.call(this,serializeVal(val),key):oAdd.call(this,serializeVal(val)); };
+      if(resDesc&&resDesc.get){
+        function wrapReq(req){
+          var cached, has=false;
+          try{
+            Object.defineProperty(req,"result",{configurable:true,get:function(){
+              var raw=resDesc.get.call(this);
+              if(has) return cached;
+              cached=hydrateVal(raw); has=true;
+              return cached;
+            }});
+          }catch(e){}
+          return req;
+        }
+        OS.get=function(){ return wrapReq(oGet.apply(this,arguments)); };
+        if(oGetAll) OS.getAll=function(){ return wrapReq(oGetAll.apply(this,arguments)); };
+      }
+    }
+  }catch(e){}
+}
 
-window.__iosFs={openPicker:openPicker,savePicker:savePicker};
-window.showOpenFilePicker=openPicker;
-window.showSaveFilePicker=savePicker;
-window.__iosFsSnippet='<script>(function(){try{if(!("showOpenFilePicker" in window)&&parent&&parent.__iosFs){window.showOpenFilePicker=parent.__iosFs.openPicker;window.showSaveFilePicker=parent.__iosFs.savePicker;}}catch(e){}})();<\/script>';
+window.__iosFs={patchWin:patchWin,openPicker:openPicker,savePicker:savePicker};
+patchWin(window);
+window.__iosFsSnippet='<script>(function(){try{if(parent&&parent.__iosFs&&parent.__iosFs.patchWin)parent.__iosFs.patchWin(window);}catch(e){}})();<\/script>';
 })();
 </script>
 
