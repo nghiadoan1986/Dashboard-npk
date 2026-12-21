@@ -1,5 +1,5 @@
 /* Service Worker — Dashboard khoa Ngoại Phụ khoa (iOS / iPadOS / Android / Desktop PWA) */
-const CACHE_NAME = "npk-dashboard-20261220133756";
+const CACHE_NAME = "npk-dashboard-20261220135047";
 const ASSETS = [
   "./",
   "./index.html",

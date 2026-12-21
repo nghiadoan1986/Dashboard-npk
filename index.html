@@ -6049,7 +6049,8 @@ function esc2(t){ return esc(t); }
 async function draw(){
   try{ ROWS=await collect(); }catch(e){ return; }
   var sig=JSON.stringify(ROWS); if(sig===lastSig) return; lastSig=sig;
-  $("hbRows").innerHTML=ROWS.map(function(r,i){
+  var iosHead=window.__iosFs?'<div class="hb-r" style="background:var(--alt);border:1.5px dashed var(--br);border-radius:10px;padding:10px;margin-bottom:8px"><span class="hb-d g"></span><div class="hb-t"><b>⚡ Nạp nhanh nhiều file cùng lúc (1 lần chọn)</b><span class="hb-s">Chọn đồng loạt các file Excel trong thư mục Hội chẩn (hoặc Lưu trữ) → bấm Mở, app tự xếp đúng từng mục</span></div><div class="hb-a"><button type="button" class="btn p" data-i="-1" data-a="ios.batch">⚡ Chọn tất cả</button></div></div>':"";
+  $("hbRows").innerHTML=iosHead+ROWS.map(function(r,i){
     return '<div class="hb-r'+(r.sub?' sub':'')+'"><span class="hb-d '+r.state+'"></span><div class="hb-t"><b>'+esc2(r.label)+'</b><span class="hb-s">'+(r.name?esc2(r.name)+' · ':'')+esc2(r.txt)+'</span></div><div class="hb-a">'
       +r.btns.map(function(b){ return '<button type="button" class="btn'+(b.p?' p':'')+'" data-i="'+i+'" data-a="'+b.a+'">'+esc2(b.t)+'</button>'; }).join("")+'</div></div>';
   }).join("");
@@ -6059,10 +6060,102 @@ async function draw(){
   { var hn=$("bHubN"); if(hn){ hn.textContent=need; hn.hidden=!need; } }
   hideBars();
 }
+async function iosBatch(){
+  if(!window.__iosFs||!window.showOpenFilePicker) return;
+  var hs=[];
+  try{ hs=await window.showOpenFilePicker({multiple:true}); }
+  catch(e){ if(e&&e.name==="AbortError") return; throw e; }
+  if(!hs||!hs.length) return;
+  function normN(s){ return String(s||"").normalize("NFC").toLowerCase().replace(/\s+/g," ").trim(); }
+  function yearOf(s){ var m=String(s||"").match(/\b(20\d{2})\b/); return m?+m[1]:0; }
+  async function modOf(h){ try{ var f=await h.getFile(); return f.lastModified||0; }catch(e){ return 0; } }
+  var slots={nbMain:null,nbArc:null,smFile:null,hsFile:null,hcMain:null,hcArc:null,hcOld:[]};
+  var hcArcs=[], hcMains=[], skipped=[];
+  for(var i=0;i<hs.length;i++){
+    var h=hs[i], nm=normN(h&&h.name);
+    if(!nm||(!nm.endsWith(".xlsx")&&!nm.endsWith(".xlsm"))) continue;
+    if(nm.indexOf("danh sách bệnh nhân mới lưu trữ")===0 || nm.indexOf("danh sách bệnh mới lưu trữ")===0){ slots.nbArc=h; }
+    else if(nm.indexOf("danh sách bệnh mới")===0){ slots.nbMain=h; }
+    else if(nm.indexOf("danh sách sau mổ")===0){ slots.smFile=h; }
+    else if(nm.indexOf("hồ sơ khoa")===0){ slots.hsFile=h; }
+    else if(nm.indexOf("danh sách hội chẩn")===0){ hcMains.push({h:h,mod:await modOf(h)}); }
+    else if(nm.indexOf("lưu trữ hội chẩn")===0){ hcArcs.push({h:h,yr:yearOf(nm),mod:await modOf(h),nm:nm}); }
+    else { skipped.push(h.name); }
+  }
+  if(hcMains.length){ hcMains.sort(function(a,b){ return b.mod-a.mod; }); slots.hcMain=hcMains[0].h; }
+  if(hcArcs.length){
+    hcArcs.sort(function(a,b){ return (b.yr-a.yr)||(b.mod-a.mod); });
+    var curA=ev("hc","window.__hcArc||null");
+    var curNm=curA&&curA.handle&&curA.name?normN(curA.name):"";
+    var curYr=curNm?yearOf(curNm):0;
+    for(var j=0;j<hcArcs.length;j++){
+      var it=hcArcs[j];
+      if(hcArcs.length===1 && curNm && curNm!==it.nm && curYr>0 && it.yr>0 && it.yr<curYr){
+        slots.hcOld.push(it.h);
+      } else if(!slots.hcArc){
+        slots.hcArc=it.h;
+      } else {
+        slots.hcOld.push(it.h);
+      }
+    }
+  }
+  async function feed(h, fn){
+    window.__iosFs.queue([h]);
+    try{ return await fn(); }
+    finally{ window.__iosFs.queue(null); }
+  }
+  var okNames=[];
+  msg("Đang nạp nhanh các file đã chọn…");
+  if(slots.nbMain){
+    await feed(slots.nbMain,function(){ return run(ev("nb","(function(){ var b=document.getElementById('btnOpen'); return b&&b.onclick?b.onclick():null; })()")); });
+    okNames.push("Bệnh mới");
+  }
+  if(slots.nbArc){
+    await feed(slots.nbArc,function(){ return run(ev("nb","window.nbArcPick(true)")); });
+    okNames.push("Lưu trữ BM");
+  }
+  if(slots.smFile){
+    await feed(slots.smFile,function(){ return run(ev("nb","window.smPick(true,"+JSON.stringify(window.SM_HEAD||[])+")")); });
+    okNames.push("Sau mổ");
+    if(window.smShow) try{ window.smShow(); }catch(e){}
+  }
+  if(slots.hsFile){
+    await feed(slots.hsFile,function(){ return run(ev("nb","window.hsPick(true,"+JSON.stringify(window.HS_HEAD||[])+")")); });
+    okNames.push("Hồ sơ khoa");
+    if(window.v6Refresh) try{ window.v6Refresh(); }catch(e){}
+  }
+  if(slots.hcMain){
+    await feed(slots.hcMain,function(){ return run(ev("hc","typeof pickExisting==='function'?pickExisting():null")); });
+    okNames.push("Hội chẩn");
+  }
+  if(slots.hcArc){
+    await feed(slots.hcArc,function(){ return run(ev("hc","(function(){ if(window.__hcArc){ window.__hcArc.needPerm=false; window.__hcArc.needPw=false; } var b=document.getElementById('btnPickArchive'); return b&&b.onclick?b.onclick():null; })()")); });
+    okNames.push("Lưu trữ HC");
+  }
+  if(slots.hcOld.length){
+    var curOld=ev("hc","window.__hcOld||[]")||[];
+    for(var k=0;k<slots.hcOld.length;k++){
+      var oh=slots.hcOld[k], onm=normN(oh.name);
+      for(var c=0;c<curOld.length;c++){
+        if(curOld[c]&&normN(curOld[c].name)===onm){
+          try{ await run(ev("hc","window.__hcOldRemove("+JSON.stringify(curOld[c].key)+")")); }catch(e){}
+        }
+      }
+      var res=await feed(oh,function(){ return run(ev("hc","window.__hcOldAdd()")); });
+      if(res&&res.ok) okNames.push("Cũ: "+oh.name);
+    }
+  }
+  if(!okNames.length){
+    msg("Không nhận diện được file Excel chuẩn nào trong các tệp đã chọn"+(skipped.length?" ("+skipped.join(", ")+")":"")+".",true);
+  } else {
+    msg("✓ Đã nạp nhanh "+okNames.length+" file: "+okNames.join(", ")+(skipped.length?" (bỏ qua: "+skipped.join(", ")+")":""));
+  }
+}
 async function act(a,r){
   if(BUSY) return; BUSY=true; msg("");
   try{
-    if(a==="nb.grant"){ if(ev("nb","fileHandle")){ var h=ev("nb","fileHandle"); if(!(await req(h,"readwrite"))) msg("Chưa được cấp quyền",true); } else await run(ev("nb","reopenSaved(true)")); }
+    if(a==="ios.batch") await iosBatch();
+    else if(a==="nb.grant"){ if(ev("nb","fileHandle")){ var h=ev("nb","fileHandle"); if(!(await req(h,"readwrite"))) msg("Chưa được cấp quyền",true); } else await run(ev("nb","reopenSaved(true)")); }
     else if(a==="nb.pick") appBtn("nb","btnOpen");
     else if(a==="nb.new") appBtn("nb","btnNew");
     else if(a==="nba.grant"){ if(!(await run(ev("nb","window.nbArcGrant()")))) msg("Chưa được cấp quyền",true); }
@@ -6486,7 +6579,13 @@ function hydrateVal(v){
   }
   return v;
 }
+var QUEUED=null;
 function openPicker(opts){
+  if(QUEUED&&QUEUED.length){
+    var q=(opts&&opts.multiple)?QUEUED.splice(0,QUEUED.length):[QUEUED.shift()];
+    if(!QUEUED.length) QUEUED=null;
+    return Promise.resolve(q);
+  }
   return new Promise(function(resolve,reject){
     var inp=document.createElement("input");
     inp.type="file";
@@ -6558,7 +6657,7 @@ function patchWin(w){
   }catch(e){}
 }
 
-window.__iosFs={patchWin:patchWin,openPicker:openPicker,savePicker:savePicker};
+window.__iosFs={patchWin:patchWin,openPicker:openPicker,savePicker:savePicker,queue:function(arr){ QUEUED=arr&&arr.length?arr.slice():null; }};
 patchWin(window);
 window.__iosFsSnippet='<script>(function(){try{if(parent&&parent.__iosFs&&parent.__iosFs.patchWin)parent.__iosFs.patchWin(window);}catch(e){}})();<\/script>';
 })();
