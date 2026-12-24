@@ -2868,13 +2868,13 @@ function savedMsg(el,t,bad){ el.textContent=t; el.style.color=bad?"#c01525":"#17
 
 function pickPatient(){
   var P=[]; try{ P=(window.bnPats?window.bnPats():[]).filter(function(p){ return p.id; }); }catch(e){}
-  var o=modal("smPick",'<div class="wt-box" style="max-width:640px"><div class="wt-bh"><b style="flex:1">Chọn bệnh nhân để nhập thông tin sau mổ</b><button class="btn" id="smPkX">Đóng (Esc)</button></div><div class="wt-bb"><button type="button" class="btn p sc-open" id="smPkS" style="width:100%;min-height:44px;margin:0 0 8px">📷 Quét / dán thông tin từ giấy</button><input id="smPkQ" class="wt-q" style="width:100%;margin-bottom:8px" placeholder="🔍 Tìm theo mã BN, họ tên, chẩn đoán…"><div id="smPkL"></div><div class="wt-mu" style="margin-top:8px">Không thấy bệnh nhân? <a href="#" id="smPkM">Nhập tay (không ghép với danh sách)</a></div></div></div>');
+  var o=modal("smPick",'<div class="wt-box" style="max-width:640px"><div class="wt-bh"><b style="flex:1">Chọn bệnh nhân để nhập thông tin sau mổ</b><button class="btn" id="smPkX">Đóng (Esc)</button></div><div class="wt-bb">'+(window.npkScan&&window.npkScan.mobile?'<button type="button" class="btn p sc-open" id="smPkS" style="width:100%;min-height:44px;margin:0 0 8px">📷 Quét / dán thông tin từ giấy</button>':'')+'<input id="smPkQ" class="wt-q" style="width:100%;margin-bottom:8px" placeholder="🔍 Tìm theo mã BN, họ tên, chẩn đoán…"><div id="smPkL"></div><div class="wt-mu" style="margin-top:8px">Không thấy bệnh nhân? <a href="#" id="smPkM">Nhập tay (không ghép với danh sách)</a></div></div></div>');
   function list(){ var tk=sn($("smPkQ").value).split(/\s+/).filter(Boolean);
     var L=P.filter(function(p){ return !tk.length||seq(sn([p.id,p.n,p.y,p.cd,"phong "+p.phong].join(" ")),tk); }).slice(0,40);
     $("smPkL").innerHTML=L.length?'<table class="wt-t"><tbody>'+L.map(function(p,i){ return '<tr class="wr" data-i="'+P.indexOf(p)+'"><td>'+esc(p.id)+'</td><td><b>'+esc(p.n)+'</b> <span class="wt-mu">'+esc(p.y)+'</span></td><td>'+esc(p.phong||"")+'</td><td>'+esc(p.cd)+'</td></tr>'; }).join("")+'</tbody></table>':'<div class="wt-mu">Không có bệnh nhân nào khớp.</div>';
     $("smPkL").querySelectorAll("tr.wr").forEach(function(tr){ tr.onclick=function(){ var p=P[+tr.dataset.i]; o._close(); openForm(fromPat(p)); }; }); }
   $("smPkQ").oninput=list; $("smPkX").onclick=function(){ o._close(); }; list(); setTimeout(function(){ $("smPkQ").focus(); },50);
-  $("smPkS").onclick=function(){ if(window.npkScan) window.npkScan.smPick(scanFind,function(r){ o._close(); return openForm(r); }); };
+  if($("smPkS")) $("smPkS").onclick=function(){ if(window.npkScan) window.npkScan.smPick(scanFind,function(r){ o._close(); return openForm(r); }); };
   $("smPkM").onclick=function(e){ e.preventDefault(); o._close(); openForm({masobn:"",hoten:"",namsinh:"",phong:"",nhapkhoa:fd(tdy()),chandoan:""}); };
 }
 /* quét / dán giấy: tìm bệnh nhân theo Mã BN trong danh sách, rồi trong file Sau mổ; không có thì coi như nhập tay */
@@ -2924,7 +2924,7 @@ function openForm(r){
     var st=span; if(f.cond&&!condOn(f.cond,function(k){ return r[k]||""; })) st=(st?st.slice(0,-1)+';':' style="')+'display:none"';
     body+='<div class="sm-fld'+pre+'"'+st+(f.cond?' data-cond="'+esc(f.cond)+'"':'')+'><label>'+esc(f.l)+(f.k==="gpbgui"?' <span class="wt-mu" style="font-weight:400">(mặc định = ngày mổ)</span>':'')+(pre?' <span class="wt-mu" style="font-weight:400">(gợi ý từ hướng xử trí hội chẩn)</span>':'')+'</label>'+inp+'</div>'; });
   var o=modal("smForm",'<div class="wt-box" style="max-width:1020px"><div class="wt-bh"><b style="flex:1">'+(isNew?"Nhập":"Sửa")+' thông tin sau mổ <span class="beta">BETA</span> — '+esc(r.hoten||"—")+' · '+esc(r.masobn||"không có mã BN")+'</b><button class="btn" id="smFx">Đóng (Esc)</button></div>'
-   +'<div class="wt-bb"><button type="button" class="btn" id="smScan" style="width:100%;min-height:44px;margin:0 0 8px">📷 Quét / dán thông tin từ giấy</button><div class="wt-mu" id="smFi" style="margin-bottom:6px">'+esc([r.namsinh,r.phong?"Phòng "+r.phong:"",r.chandoan].filter(Boolean).join(" · "))+'</div>'
+   +'<div class="wt-bb">'+(window.npkScan&&window.npkScan.mobile?'<button type="button" class="btn" id="smScan" style="width:100%;min-height:44px;margin:0 0 8px">📷 Quét / dán thông tin từ giấy</button>':'')+'<div class="wt-mu" id="smFi" style="margin-bottom:6px">'+esc([r.namsinh,r.phong?"Phòng "+r.phong:"",r.chandoan].filter(Boolean).join(" · "))+'</div>'
    +(r.masobn?'':'<div class="sm-id"><label>Mã BN</label><input data-f="masobn"> <label>Họ tên</label><input data-f="hoten" data-up="1" class="sm-nm" style="text-transform:uppercase" placeholder="HỌ VÀ TÊN BỆNH NHÂN"> <label>Năm sinh</label><input data-f="namsinh" style="width:80px"></div>')
    +(derive(r).out?'':'<div class="smrs" id="smFrB">'+rmFld(r,isNew)+'</div>')
    +'<div class="sm-grid">'+body+'</div><div id="smFm" class="wt-msg" style="min-height:20px;margin-top:8px"></div>'
@@ -5747,7 +5747,7 @@ window.V6CL={
 (function(){
 "use strict";
 var HEAD=["Mã","Mã BN","Họ tên","Đợt","Loại","Nội dung","Vai trò","Tác giả","Thời gian","Người duyệt","Vai trò duyệt","Thời gian duyệt","Nội trú","TK nội trú","Trạng thái","Kết quả KT","Thời gian nộp"];
-var KEYS=["Mã"], HS={state:"load",rows:[]}, HS_MOD=0, HS_IDX={byId:Object.create(null),notes:Object.create(null),asg:Object.create(null)}, BUSY=false, BBSIG="", _asgSig="", CL_PEND=0, CL_T=0;
+var KEYS=["Mã"], HS={state:"load",rows:[]}, HS_MOD=0, HSSIG=null, HS_IDX={byId:Object.create(null),notes:Object.create(null),asg:Object.create(null)}, BUSY=false, BBSIG="", _asgSig="", CL_PEND=0, CL_T=0;
 window.HS_HEAD=HEAD;
 function E(t){ return esc(t); }
 function nid(x){ return norm(x).replace(/\s+/g,"").replace(/^0+/,""); }
@@ -5789,6 +5789,7 @@ async function load(force){
     HS_MOD=r.mod||0;
     HS={state:"ok",rows:(r.rows||[]).map(function(x){ return toObj(r.head||[],x); }).filter(function(o){ return o["Mã"]; })};
     reindex();
+    var hsg=HS.rows.map(function(o){ return o["Mã"]+o["Thời gian"]+o["Trạng thái"]+o["Nội dung"]; }).join("|"); if(HSSIG!=null&&hsg!==HSSIG) window.dispatchEvent(new Event("v6hs")); HSSIG=hsg;
   }
   var sig=HS.rows.filter(function(o){ return o["Loại"]==="BBHC"; }).map(function(o){ return o["Mã"]+o["Người duyệt"]+o["Nội dung"]; }).join("|");
   if(sig!==BBSIG){ BBSIG=sig; try{ ev("hc","typeof renderList==='function'&&renderList()"); }catch(e){} }
@@ -7206,7 +7207,6 @@ if("serviceWorker" in navigator && (location.protocol==="https:" || location.hos
 /* 2. Lớp tương thích File System Access API cho iOS Safari (chỉ bật khi trình duyệt chưa hỗ trợ chuẩn gốc) */
 if("showOpenFilePicker" in window) return;
 
-var DIRTY=Object.create(null);
 function extFromOpts(opts){
   var exts=[];
   try{
@@ -7221,33 +7221,131 @@ function extFromOpts(opts){
   }catch(e){}
   return exts.join(",");
 }
-function showSaveBar(name){
-  var bar=document.getElementById("iosSaveBar"), tx=document.getElementById("iosSaveTxt");
-  if(!bar||!tx) return;
-  var ks=Object.keys(DIRTY);
-  if(!ks.length){ bar.hidden=true; return; }
-  var last=name&&DIRTY[name]?name:ks[ks.length-1];
-  tx.textContent="Đã cập nhật “"+last+"”"+(ks.length>1?" (và "+(ks.length-1)+" tệp khác)":"")+" trên máy này — bấm để lưu lại vào OneDrive / Tệp.";
-  bar.hidden=false;
-  bar.dataset.last=last;
+/* ---- Bản đang sửa trên iPhone: giữ trong bộ nhớ của app (IndexedDB) để đóng app không mất; đếm số thay đổi chưa về OneDrive ----
+   REC[tên] = {name,type,base: nội dung lúc mở / lần lưu về gần nhất, bytes: nội dung hiện tại, mod, n: số thay đổi chưa lưu} */
+var REC=Object.create(null), HSN="hồ sơ khoa";
+function nk(s){ return String(s||"").normalize("NFC").toLowerCase().trim(); }
+function sdb(){ return new Promise(function(res,rej){ var r=indexedDB.open("npk_ios_files",1); r.onupgradeneeded=function(){ r.result.createObjectStore("f"); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+function sdo(mode,fn){ return sdb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction("f",mode), q=fn(t.objectStore("f")); t.oncomplete=function(){ db.close(); res(q&&q.result); }; t.onerror=t.onabort=function(){ db.close(); rej(t.error); }; }); }); }
+var READY=sdo("readonly",function(s){ return s.getAll(); }).then(function(L){ (L||[]).forEach(function(r){ if(r&&r.name&&!REC[nk(r.name)]) REC[nk(r.name)]=r; }); }).catch(function(){}).then(function(){ paint(); });
+var NOPERSIST=false;
+function keep(r){ REC[nk(r.name)]=r; return sdo("readwrite",function(s){ return s.put(r,nk(r.name)); }).then(function(){ NOPERSIST=false; },function(){ NOPERSIST=true; }).then(paint); }
+function forget(name){ delete REC[nk(name)]; paint(); return sdo("readwrite",function(s){ return s["delete"](nk(name)); }).catch(function(){}); }
+function dirty(){ return Object.keys(REC).map(function(k){ return REC[k]; }).filter(function(r){ return r.n>0; }); }
+function same(a,b){ if(!a||!b||a.length!==b.length) return false; for(var i=0;i<a.length;i++) if(a[i]!==b[i]) return false; return true; }
+function total(){ return dirty().reduce(function(s,r){ return s+r.n; },0); }
+function badge(){ var n=total(); return '<button type="button" class="npk-unsv" title="Có thay đổi chỉ nằm trên iPhone, máy khoa chưa thấy. Chạm để lưu về OneDrive"'+(n?'':' hidden')+'><i></i><span>Chưa lưu OneDrive ('+n+')</span></button>'; }
+function paint(){
+  var n=total();
+  document.querySelectorAll(".npk-unsv").forEach(function(b){ b.hidden=!n; b.querySelector("span").textContent="Chưa lưu OneDrive ("+n+")"; });
+  showSaveBar();
 }
-async function exportDirty(name){
-  var h=DIRTY[name]; if(!h) return;
-  var f=await h.getFile();
+document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest(".npk-unsv"); if(b) openSave(); });
+(function(){
+  var st=document.createElement("style");
+  st.textContent=".npk-unsv{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:6px 11px;border-radius:999px;border:1px solid #d97706;background:#fff4e0;color:#8a4b00;font:700 12.5px/1.2 system-ui,Arial,sans-serif;white-space:nowrap;cursor:pointer}.npk-unsv[hidden]{display:none}.npk-unsv i{width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.28);flex:none}"
+   +"#iosSv{z-index:1300!important}#iosSv .sv-f{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}#iosSv .sv-f .btn{width:100%;min-height:46px;margin-top:8px;font-size:15px}#iosSv .sv-m{margin-top:8px;font-size:13.5px;line-height:1.45}#iosSv .bad{color:#c01525}#iosSv .ok{color:#17794a}";
+  document.head.appendChild(st);
+  var w=document.getElementById("bWard"); if(w) w.insertAdjacentHTML("beforebegin",badge());
+})();
+function showSaveBar(){
+  var bar=document.getElementById("iosSaveBar"), tx=document.getElementById("iosSaveTxt"), L=dirty();
+  if(!bar||!tx) return;
+  if(!L.length){ bar.hidden=true; return; }
+  tx.textContent="Có "+total()+" thay đổi mới nằm trên iPhone ("+L.map(function(r){ return r.name; }).join(", ")+"). Máy khoa chưa thấy."+(NOPERSIST?" ĐỪNG đóng app trước khi lưu: máy hết chỗ lưu tạm.":"");
+  bar.hidden=false;
+}
+/* chọn 1 file để đối chiếu, KHÔNG thay file đang mở. Phải gọi thẳng từ cú chạm */
+function pickRaw(){ return new Promise(function(res){ var i=document.createElement("input"); i.type="file"; i.style.cssText="position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(i);
+  i.addEventListener("cancel",function(){ i.remove(); res(null); }); i.onchange=function(){ var f=i.files&&i.files[0]; i.remove(); res(f||null); }; i.click(); }); }
+/* ---- gộp Hồ sơ khoa theo từng dòng (cột Mã): lấy bản mới trên OneDrive làm gốc, áp lại những gì iPhone đã đổi ---- */
+async function hsRows(w,bytes){
+  var u=await w.unzip(bytes.slice().buffer), sp=w.findSheetByName(u.files,"HoSo")||w._sheetPath(u.files,null), sst=w.parseShared(u.files), all=[];
+  var doc=new DOMParser().parseFromString(new TextDecoder().decode(u.files[sp]),"application/xml");
+  [].forEach.call(doc.getElementsByTagNameNS("*","row"),function(x){ var r=[]; [].forEach.call(x.getElementsByTagNameNS("*","c"),function(c,i){
+    var m=/^[A-Z]+/.exec(c.getAttribute("r")||""), k=i; if(m){ k=0; for(var j=0;j<m[0].length;j++) k=k*26+m[0].charCodeAt(j)-64; k--; }
+    var t=c.getAttribute("t"), v=c.getElementsByTagNameNS("*","v")[0], is=c.getElementsByTagNameNS("*","is")[0];
+    r[k]=is?[].map.call(is.getElementsByTagNameNS("*","t"),function(y){ return y.textContent; }).join(""):(v?(t==="s"?sst[+v.textContent]:v.textContent):""); }); all.push(r); });
+  var head=(all[0]||[]).map(function(x){ return String(x==null?"":x).trim(); }), M=Object.create(null);
+  if(head.indexOf("Mã")<0) throw new Error("Đây không phải file Hồ sơ khoa.");
+  all.slice(1).forEach(function(r){ var o={}; head.forEach(function(h,i){ o[h]=r[i]==null?"":String(r[i]).trim(); }); if(o["Mã"]) M[o["Mã"]]=o; });
+  return {head:head,M:M};
+}
+async function mergeHs(r,remote){
+  var w=document.getElementById("fr_nb").contentWindow, old=Object.assign({},r);
+  var B=await hsRows(w,r.base), L=await hsRows(w,r.bytes), R=await hsRows(w,remote), up=[], del=[];
+  Object.keys(L.M).forEach(function(id){ var l=L.M[id], b=B.M[id], q=R.M[id], rec={"Mã":id}, n=0;
+    L.head.forEach(function(h){ if(h==="Mã"||!h) return; var lv=l[h]||"", bv=b?(b[h]||""):"", qv=q?(q[h]||""):"";
+      if(!q){ rec[h]=lv; if(!b||lv!==bv) n++; return; }                       /* máy khoa không có dòng này: ghi đủ nếu iPhone thêm / sửa */
+      if(lv===bv&&b||lv===qv) return;
+      if(b&&qv!==bv&&(q["Thời gian"]||"")>(l["Thời gian"]||"")) return;       /* hai bên cùng sửa một ô: giữ bản có giờ mới hơn */
+      if(!b&&!lv) return;
+      rec[h]=lv; n++; });
+    if(n) up.push(rec); });
+  Object.keys(B.M).forEach(function(id){ if(!L.M[id]&&R.M[id]&&JSON.stringify(R.M[id])===JSON.stringify(B.M[id])) del.push(id); });
   try{
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
-      await navigator.share({files:[f],title:f.name});
-      delete DIRTY[name]; showSaveBar(); return;
+    await keep(Object.assign({},r,{base:remote,bytes:remote,mod:Math.max(Date.now(),r.mod+1)}));
+    for(var i=0;i<up.length;i++){ var a=await w.hsUpsert(L.head,up[i],["Mã"]); if(!a||a.err) throw new Error((a&&a.err)||"Không gộp được."); }
+    for(var j=0;j<del.length;j++){ var d=await w.hsRemove(L.head,del[j],["Mã"]); if(!d||d.err) throw new Error((d&&d.err)||"Không gộp được."); }
+    var cur=REC[nk(r.name)]; await keep(Object.assign({},cur,{n:up.length+del.length}));
+  }catch(e){ await keep(Object.assign({},old,{mod:Math.max(Date.now(),REC[nk(r.name)].mod+1)})); throw e; }
+  if(window.v6Refresh) try{ window.v6Refresh(); }catch(e){}
+  return up.length+del.length;
+}
+/* ---- cửa sổ lưu về OneDrive: 1) đối chiếu với bản đang có trên OneDrive, tự gộp Hồ sơ khoa  2) ghi đè ---- */
+function openSave(){
+  var o=document.getElementById("iosSv"); if(o) o.remove();
+  o=document.createElement("div"); o.id="iosSv"; o.className="wt-ov"; document.body.appendChild(o);
+  var ST=Object.create(null), H=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  function draw(){
+    var L=dirty();
+    o.innerHTML='<div class="wt-box" style="max-width:560px"><div class="wt-bh"><b style="flex:1">💾 Lưu về OneDrive</b><button type="button" class="btn" data-x="1">'+(L.length?'Để sau':'Đóng')+'</button></div><div class="wt-bb">'
+     +(L.length?'<div style="margin-bottom:10px;font-size:14px;line-height:1.45">Các thay đổi này mới nằm trên iPhone. Máy khoa chỉ thấy sau khi lưu về thư mục <b>Hội chẩn</b> trên OneDrive.</div>':'<div class="sv-m ok" style="font-size:15px">✓ Không còn thay đổi nào chờ lưu. Máy khoa sẽ thấy sau khi OneDrive đồng bộ.</div>')
+     +L.map(function(r){ var s=ST[r.name]||{}, i=H(r.name);
+       return '<div class="sv-f"><b>'+i+'</b> <span class="wt-mu">· '+r.n+' thay đổi</span>'
+        +(s.t?'<div class="sv-m '+(s.c||'')+'">'+H(s.t)+'</div>':'')
+        +(s.ready?'<button type="button" class="btn p" data-s="'+i+'">Bước 2: Lưu đè lên OneDrive</button><div class="wt-mu" style="margin-top:6px;font-size:12.5px">Chọn “Lưu vào Tệp” → OneDrive → Hội chẩn → Lưu → <b>Thay thế</b>. Nhớ giữ nguyên tên file.</div>'
+          :'<button type="button" class="btn p" data-c="'+i+'"'+(s.busy?' disabled':'')+'>'+(s.busy?'Đang đối chiếu…':'Bước 1: Chọn file này trên OneDrive để đối chiếu')+'</button>')
+        +(s.alt?'<button type="button" class="btn" data-alt="'+i+'">Lưu thành file riêng (không ghi đè)</button>':'')+'</div>'; }).join("")+'</div></div>';
+  }
+  o.onclick=async function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.x){ o.remove(); return; }
+    var nm=b.dataset.c||b.dataset.s||b.dataset.alt, r=REC[nk(nm)]; if(!r) return;
+    if(b.dataset.c){
+      var f=await pickRaw(); if(!f) return;
+      if(nk(f.name)!==nk(r.name)){ ST[r.name]={t:"File vừa chọn là “"+f.name+"”, không phải “"+r.name+"”. Hãy chọn lại đúng file.",c:"bad"}; return draw(); }
+      ST[r.name]={busy:true}; draw();
+      try{
+        var R=new Uint8Array(await f.arrayBuffer()); r=REC[nk(nm)];
+        if(R.length<200) throw new Error("File trên OneDrive chưa tải về xong. Hãy mở app OneDrive rồi thử lại.");
+        if(same(R,r.bytes)){ await keep(Object.assign({},r,{base:r.bytes,n:0})); }
+        else if(same(R,r.base)) ST[r.name]={ready:true,t:"✓ Máy khoa chưa sửa gì thêm. Lưu đè an toàn.",c:"ok"};
+        else if(nk(r.name).indexOf(HSN)===0){ var n=await mergeHs(r,R); ST[r.name]={ready:true,t:"✓ Máy khoa đã có thay đổi mới. Đã gộp "+n+" thay đổi của iPhone vào bản đó, không mất phần nào.",c:"ok"}; }
+        else ST[r.name]={alt:true,t:"Máy khoa đã sửa file này sau khi iPhone mở. KHÔNG ghi đè, vì sẽ mất phần máy khoa vừa nhập. Hãy lưu thành file riêng rồi nhập lại phần thay đổi trên máy tính.",c:"bad"};
+      }catch(x){ ST[r.name]={alt:true,t:"Chưa đối chiếu được: "+(x&&x.message||x)+" Chưa đổi gì.",c:"bad"}; }
+      return draw();
     }
-  }catch(e){ if(e&&e.name==="AbortError") return; }
-  var u=URL.createObjectURL(f), a=document.createElement("a");
-  a.href=u; a.download=f.name; document.body.appendChild(a); a.click();
+    var alt=!!b.dataset.alt, sent=r.bytes, out=new File([sent],alt?r.name.replace(/(\.[^.]+)?$/," iPhone$1"):r.name,{type:r.type||"application/octet-stream"});
+    var done=await share(out); if(!done) return;
+    if(alt) ST[r.name]={alt:true,t:"Đã lưu thành file riêng “"+out.name+"”. File gốc trên OneDrive chưa có các thay đổi này.",c:""};
+    else { r=REC[nk(nm)]; await keep(Object.assign({},r,{base:sent,n:same(r.bytes,sent)?0:1})); delete ST[r.name]; }
+    draw();
+  };
+  READY.then(draw);
+}
+async function share(f){
+  try{ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return true; } }
+  catch(e){ if(e&&e.name==="AbortError") return false; }
+  var u=URL.createObjectURL(f), a=document.createElement("a"); a.href=u; a.download=f.name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500);
-  delete DIRTY[name]; showSaveBar();
+  return confirm("Đã lưu “"+f.name+"” vào thư mục Hội chẩn trên OneDrive chưa?\n\nOK: đã lưu xong. Hủy: chưa, giữ lại để lưu sau.");
 }
 var sb=document.getElementById("iosSaveBtn"), sx=document.getElementById("iosSaveX");
-if(sb) sb.onclick=function(){ var n=document.getElementById("iosSaveBar").dataset.last; if(n) exportDirty(n); };
+if(sb) sb.onclick=openSave;
 if(sx) sx.onclick=function(){ var bar=document.getElementById("iosSaveBar"); if(bar) bar.hidden=true; };
+/* iPhone không cho hiện hộp hỏi lúc đóng app: thay đổi đã được giữ lại, mở app lên là nhắc ngay */
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) paint(); });
 
 function makeHandle(name, type, bytes, mod){
   var _bytes=bytes||new Uint8Array(0), _mod=mod||Date.now(), _type=type||"application/octet-stream";
@@ -7268,7 +7366,7 @@ function makeHandle(name, type, bytes, mod){
     },
     queryPermission:function(){ return Promise.resolve("granted"); },
     requestPermission:function(){ return Promise.resolve("granted"); },
-    getFile:function(){ return Promise.resolve(new File([_bytes], this.name, {type:_type, lastModified:_mod})); },
+    getFile:function(){ var nm=this.name; return READY.then(function(){ var p=REC[nk(nm)]; if(p&&p.mod>_mod){ _bytes=p.bytes; _mod=p.mod; } return new File([_bytes], nm, {type:_type, lastModified:_mod}); }); },
     createWritable:function(){
       var chunks=[], self=this;
       return Promise.resolve({
@@ -7284,9 +7382,10 @@ function makeHandle(name, type, bytes, mod){
           var tot=0; for(var i=0;i<chunks.length;i++) tot+=chunks[i].length;
           var out=new Uint8Array(tot), off=0;
           for(var j=0;j<chunks.length;j++){ out.set(chunks[j],off); off+=chunks[j].length; }
-          _bytes=out; _mod=Date.now();
-          DIRTY[self.name]=self;
-          showSaveBar(self.name);
+          await READY;
+          var p=REC[nk(self.name)], prev=p&&p.mod>=_mod?p.bytes:_bytes;
+          _mod=Math.max(Date.now(),_mod+1,p?p.mod+1:0); _bytes=out;
+          await keep({name:self.name,type:_type,base:p&&p.n?p.base:prev,bytes:out,mod:_mod,n:(p&&p.n||0)+1});
         },
         abort:function(){ chunks=[]; return Promise.resolve(); }
       });
@@ -7357,6 +7456,9 @@ function openPicker(opts){
         var handles=[];
         for(var i=0;i<files.length;i++){
           var f=files[i], buf=await f.arrayBuffer();
+          await READY; var p=REC[nk(f.name)];
+          if(p&&p.n&&!confirm("iPhone còn "+p.n+" thay đổi chưa lưu về OneDrive trong “"+f.name+"”.\n\nHủy: giữ các thay đổi đó (nên chọn, rồi bấm “Chưa lưu OneDrive” để lưu và gộp).\nOK: BỎ các thay đổi đó, dùng file vừa chọn.")){ handles.push(makeHandle(p.name,p.type,p.bytes,p.mod)); continue; }
+          if(p) await forget(f.name);
           handles.push(makeHandle(f.name,f.type,new Uint8Array(buf),f.lastModified));
         }
         resolve(handles);
@@ -7402,7 +7504,7 @@ function patchWin(w){
   }catch(e){}
 }
 
-window.__iosFs={patchWin:patchWin,openPicker:openPicker,savePicker:savePicker,queue:function(arr){ QUEUED=arr&&arr.length?arr.slice():null; }};
+window.__iosFs={badge:badge,unsaved:total,openSave:openSave,patchWin:patchWin,openPicker:openPicker,savePicker:savePicker,queue:function(arr){ QUEUED=arr&&arr.length?arr.slice():null; }};
 patchWin(window);
 window.__iosFsSnippet='<script>(function(){try{if(parent&&parent.__iosFs&&parent.__iosFs.patchWin)parent.__iosFs.patchWin(window);}catch(e){}})();<\/script>';
 })();
@@ -7819,7 +7921,20 @@ function closeWard(){
   var el=document.getElementById("wr6"); if(el) el.remove(); document.body.classList.remove("wr-on");
   document.removeEventListener("keydown",wrKey,true);
   if(location.hash==="#wr") try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  if(window.__iosFs&&window.__iosFs.unsaved()) window.__iosFs.openSave();   /* app iPhone (GitHub): rời Đi phòng mà còn thay đổi chưa về OneDrive */
 }
+/* Hồ sơ khoa vừa đổi (iPhone hoặc máy khác ghi): vẽ lại Đi phòng / EMR đang mở; đang gõ hoặc đọc chính tả thì chờ */
+var HS_TM=0;
+function hsChanged(){
+  clearTimeout(HS_TM);
+  HS_TM=setTimeout(function(){
+    var a=document.activeElement, em=document.getElementById("emr6"), el=document.getElementById("wr6");
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&((em&&em.contains(a))||(el&&el.contains(a)))) { HS_TM=setTimeout(hsChanged,3000); return; }
+    if(WR_STATE.open&&el){ var b=el.querySelector(".wr-body,#wrSwipe"), y=b?b.scrollTop:0; renderWard(); b=el.querySelector(".wr-body,#wrSwipe"); if(b) b.scrollTop=y; }
+    if(em&&window.v6EmrCur&&window.v6Emr&&![].some.call(em.querySelectorAll("textarea"),function(t){ return t.value!==t.defaultValue; })) window.v6Emr(window.v6EmrCur);
+  },60);
+}
+window.addEventListener("v6hs",hsChanged);
 function wrKey(e){
   if(!WR_STATE.open||document.querySelector(".wt-ov,.modal.show")) return; /* EMR / hộp thoại đang mở phía trên: phím thuộc về cửa sổ đó */
   if(e.key==="Escape"){
@@ -7859,7 +7974,7 @@ function renderWard(){
 
   var h='<div class="wr-hd">'
     +(isCard?'<button type="button" class="btn" id="wrBack">← Danh sách</button>':'')
-    +'<b>🩺 Đi phòng</b>'+liveTag
+    +'<b>🩺 Đi phòng</b>'+liveTag+(window.__iosFs?window.__iosFs.badge():'')
     +'<span class="sp"></span>'
     +'<button type="button" class="btn" id="wrRef" title="Tải lại dữ liệu mới nhất">↻</button>'
     +'<button type="button" class="btn" id="wrClose">✕ Đóng</button>'
@@ -7960,7 +8075,7 @@ function renderWard(){
           +'<textarea id="'+b.id+'" rows="2" maxlength="1000" aria-label="'+E(b.k+(b.t?" – "+b.t:""))+'" placeholder="'+E(b.ph)+'"></textarea>'
           +'<div class="wr-qbs">'+(b.k==="P"&&pvP?'<button type="button" class="wr-qb" id="wrCpP" title="'+E(pvP.p)+'"><b>⤵ Chép P ngày '+wrDayT(pvP.d)+'</b></button>':'')+b.q.map(function(q0){ if(hpN!=null) q0=q0.replace("Hậu phẫu ngày …","Hậu phẫu ngày "+hpN); return '<button type="button" class="wr-qb" data-t="'+b.id+'" data-q="'+E(q0)+'">＋ '+E(q0)+'</button>'; }).join("")+'</div></div>';
       });
-      h+='<div class="wr-sv"><span id="wrNoteMsg" class="wt-mu" style="font-size:12.5px;flex:1"></span><button type="button" class="btn p" id="wrSaveNote">💾 Lưu ghi chú</button></div>';
+      h+='<div class="wr-sv"><span id="wrNoteMsg" class="wt-mu" style="font-size:12.5px;flex:1">'+(window.__iosFs&&window.__iosFs.unsaved()?'<span style="color:#b45309">✓ Đã lưu trên iPhone. Máy khoa chưa thấy: chạm “Chưa lưu OneDrive” ở trên để gửi về.</span>':'')+'</span><button type="button" class="btn p" id="wrSaveNote">💾 Lưu ghi chú</button></div>';
       if(cur) h+='<div class="wr-dyh">Đã khám hôm nay</div>'+wrDayHtml(cur.L.slice().reverse());
       }
     }else{
@@ -8036,7 +8151,7 @@ function renderWard(){
       WR_SOAP.forEach(function(b){ var ta=document.getElementById(b.id); if(ta){ v[b.id]=ta.value; dk=ta.dataset.k; } });
       var txt=soapJoin(v);
       if(!txt){ if(nm){ nm.textContent="Hãy nhập hoặc đọc nội dung ghi chú."; nm.style.color="#c01525"; } return; }
-      bSave.disabled=true; if(nm){ nm.textContent="Đang lưu vào Hồ sơ khoa…"; nm.style.color=""; }
+      bSave.disabled=true; if(nm){ nm.textContent=window.__iosFs?"Đang lưu trên iPhone…":"Đang lưu vào Hồ sơ khoa…"; nm.style.color=""; }
       var r=await api.addNote(p2,txt);
       if(r&&r.err){ bSave.disabled=false; if(nm){ nm.textContent=r.err; nm.style.color="#c01525"; } return; }
       await api.load();
@@ -8071,6 +8186,12 @@ window.addEventListener("load", function(){ setTimeout(maybeAutoWard, 1200); });
    PHẦN 1 = bộ tách chữ (npkScan.parse) — muốn thêm nhãn trên giấy tờ thì sửa bảng LB. PHẦN 2 = giao diện. */
 (function(){
 "use strict";
+/* Nút quét CHỈ hiện trên điện thoại / máy tính bảng (iPhone, iPad, Android); máy Mac và Windows không có camera để quét giấy nên ẩn.
+   iPad tự báo là "Macintosh" nhưng có maxTouchPoints > 1; Android bật "Trang web cho máy tính" báo là Linux nên xét thêm màn hình cảm ứng chính. */
+var MOBILE=(function(){ var n=navigator, u=n.userAgent||"", t=n.maxTouchPoints||0;
+  if(/Windows|CrOS/.test(u)) return false;
+  if(/iPhone|iPad|iPod|Android/.test(u)||(/Mac/.test(n.platform||u)&&t>1)) return true;
+  return t>1&&!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches); })();
 /* ---------- PHẦN 1: BỘ TÁCH ---------- */
 /* bỏ dấu + thường hóa TỪNG ký tự (giữ nguyên độ dài để vị trí khớp với chữ gốc) */
 function fold(s){ var o=""; for(var i=0;i<s.length;i++){ var c=s.charAt(i), d=c.normalize("NFD").charAt(0); o+=(d==="đ"||d==="Đ")?"d":(d.toLowerCase().length===1?d.toLowerCase():c); } return o; }
@@ -8237,7 +8358,7 @@ function open(cx){
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), o=document.createElement("div"); o.id="npkScan"; o.className="wt-ov";
   o.innerHTML='<div class="wt-box"><div class="wt-bh"><b style="flex:1">📷 Quét / dán thông tin bệnh nhân</b><button type="button" class="btn" data-x="1">Đóng</button></div><div class="wt-bb">'
    +'<div class="sc-g">'+(ios?'<b>Trên iPhone:</b><ol><li>Chạm vào ô viền xanh bên dưới, rồi chạm thêm lần nữa để hiện thanh chọn.</li><li>Chọn <b>Quét văn bản</b> (nếu không thấy: chọn <b>Tự động điền</b> → <b>Quét văn bản</b>).</li><li>Đưa camera vào giấy, đợi khung vàng bắt được chữ rồi bấm <b>Chèn</b>.</li></ol>'
-      :'<b>Trên máy tính:</b> chép chữ từ EMR (hoặc từ ảnh chụp, trên Mac bôi đen chữ ngay trong ảnh) rồi dán vào ô dưới.')+'</div>'
+      :'<b>Trên Android:</b> chụp giấy bằng Google Ống kính (Lens), chọn và sao chép chữ, rồi dán vào ô dưới.')+'</div>'
    +'<textarea class="sc-t" spellcheck="false" placeholder="Chữ quét hoặc dán sẽ nằm ở đây"></textarea>'
    +'<div class="sc-a"><button type="button" class="btn p" data-go="1">🔎 Tách thông tin</button><button type="button" class="btn" data-clr="1">Xóa chữ</button></div><div class="sc-o" aria-live="polite"></div></div>'
    +'<div class="sc-f" hidden><button type="button" class="btn" data-x="1">Hủy</button><button type="button" class="btn p" data-ap="1">Điền vào form</button></div></div>';
@@ -8292,6 +8413,7 @@ function frameCtx(fk){
     L.forEach(function(k){ var e=d.getElementById(map[k]); if(e){ fire(e,w); mark(e); } });
     if(M.phong){ var r=d.querySelector('input[name="rphong"][value="'+M.phong.toUpperCase()+'"]'); if(r){ r.checked=true; fire(r,w); } } }}; }}; }
 function wireFrame(fk){
+  if(!MOBILE) return;
   try{ var fr=document.getElementById("fr_"+fk), d=fr&&fr.contentDocument, e=d&&d.getElementById("f_hoten"), fl=e&&e.closest(".field"); if(!fl||d.getElementById("npkScanBtn")) return;
     var s=d.createElement("style"); s.textContent="html body button#npkScanBtn{float:right;margin:0 0 4px 8px!important;min-height:28px!important;padding:3px 10px!important;font-size:12.5px!important;background:#eaf6ee!important;border:1px solid #1e7d43!important;color:#12503a!important}@media(max-width:640px),(pointer:coarse){html body button#npkScanBtn{float:none;display:block;width:100%;min-height:44px!important;margin:0 0 8px!important;font-size:15px!important}}"; d.head.appendChild(s);
     var b=d.createElement("button"); b.type="button"; b.id="npkScanBtn"; b.tabIndex=-1; b.textContent="📷 Quét / dán thông tin"; b.title="Quét giấy bằng camera iPhone (Quét văn bản) hoặc dán chữ từ EMR để điền form";
@@ -8312,7 +8434,7 @@ function smTarget(r,o,note,opener){   /* r.masobn trống = nhập tay: được
   var man=!r.masobn, keys=SMK.filter(function(k){ return man||(["masobn","hoten","namsinh","nhapkhoa"].indexOf(k)<0&&(k!=="chandoan"||!r.chandoan)); });
   function g(k){ var e=o&&o.querySelector('[data-f="'+k+'"]'); if(e) return e.value; if(man&&k==="nhapkhoa") return ""; return r[k]||""; }
   return {keys:keys,cd:smCd,get:g,id:{masobn:g("masobn"),hoten:g("hoten")},note:note,apply:function(M){ var f=o; if(opener) f=opener(); if(f) smFill(f,r,M); }}; }
-window.npkScan={parse:parse,open:open,nid:nid,getDate:getDate,
+window.npkScan={mobile:MOBILE,parse:parse,open:open,nid:nid,getDate:getDate,
   smForm:function(o,r){ css(); var b=o.querySelector("#smScan"); if(b) b.onclick=function(){ open({resolve:function(){ return smTarget(r,o); }}); }; },
   /* từ cửa sổ chọn bệnh nhân: find(kq) -> {r, note}; opener(r) mở form và trả về khung form */
   smPick:function(find,opener){ open({resolve:function(R){ var q=find(R), T=smTarget(q.r,null,q.note,function(){ return opener(q.r); }), ap=T.apply;
