@@ -469,7 +469,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <button class="nav on" data-p="ov" title="Tổng quan"><span>🏠</span><span class="lb">Tổng quan</span><span class="n" id="bov" style="display:none;background:#e5484d;color:#fff;font-weight:700">0</span></button>
 <button class="nav" data-p="bn" title="Bệnh nhân: đang nằm viện, chờ hội chẩn, đã hội chẩn, lưu trữ"><span>🧑‍⚕️</span><span class="lb">Bệnh nhân</span><span class="n" id="bbn" title="Số bệnh đang chờ hội chẩn">–</span></button>
 <button class="nav" data-p="hc" title="Hội chẩn"><span>📋</span><span class="lb">Hội chẩn</span><span class="n" id="bhc">–</span></button>
-<button class="nav" data-p="sm" title="Sau mổ: theo dõi và nhập thông tin bệnh nhân sau mổ đến khi ra viện"><span>🩺</span><span class="lb">Sau mổ</span><span class="n" id="bsm">–</span></button>
+<button class="nav" data-p="sm" title="Nội trú: theo dõi và nhập thông tin bệnh nhân đang nằm viện đến khi ra viện"><span>🩺</span><span class="lb">Nội trú</span><span class="n" id="bsm">–</span></button>
 <button class="nav" data-p="ck" title="Phiếu công khai thuốc"><span>💊</span><span class="lb">Phiếu công khai thuốc</span><span class="n" id="bck">–</span></button>
 <button class="nav" data-p="nc" title="Nghiên cứu khoa học: chọn mẫu, thống kê từ file lưu trữ hội chẩn"><span>🔬</span><span class="lb">Nghiên cứu</span><span class="n" id="bnc">–</span></button>
 <div class="grow"></div>
@@ -483,7 +483,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div class="wrap"><div class="top"><h2 id="ttl">Tổng quan</h2><div class="sbox" onclick="openSearch()" title="Bấm hoặc nhấn Ctrl K để tìm nhanh bệnh nhân"><div class="search-trigger"><span class="st-icon">🔍</span><span class="st-text">Tìm nhanh bệnh nhân...</span><kbd class="st-kbd">Ctrl K</kbd></div></div><div class="sp"></div><button class="btn" id="bBack" type="button" style="display:none" title="Về danh sách bệnh nhân">← Danh sách bệnh nhân</button><button class="btn" id="bWard" type="button" title="Chế độ Đi phòng (tối ưu cho iPhone/iPad & đi phòng)">🩺 Đi phòng</button><button class="btn" id="bLanShare" type="button" hidden title="Chia sẻ dữ liệu đi phòng trực tiếp sang iPhone/iPad qua Wi-Fi khoa / Tailscale">📱 Đi phòng iPhone</button><button class="btn" id="bHub" type="button" title="Tệp dữ liệu: mở và cấp quyền file cho tất cả các tab">📂 Tệp dữ liệu <span id="bHubN" class="hubn" hidden>0</span></button><span class="btn" id="tdate" style="cursor:default;background:var(--alt)"></span><button class="btn" id="bTog">🌙 Tối</button></div>
 <div id="hubPop" hidden><div class="card" id="hub"><div class="hb-h"><b>📂 Tệp dữ liệu</b><span class="hb-mu">Mở và cấp quyền một lần ở đây — tất cả các tab dùng chung</span><span class="sp"></span><span id="hbMsg" class="hb-msg"></span><button class="btn p" id="hbAll" type="button">🔓 Cấp quyền tất cả</button></div><div id="hbRows"></div></div></div>
 <div class="stage"><div class="page on" id="p_ov"><div class="ov">
-<div class="k4"><div class="k" style="--c:#1e7d43" onclick="go('nb')" title="Mở Nhận bệnh mới"><i class="kic">🏥</i><b id="k1">–</b><span>Ca bệnh mới hôm nay</span></div><div class="k" style="--c:#2563eb" onclick="go('hc')" title="Mở Hội chẩn"><i class="kic">📋</i><b id="k2">–</b><span>Ca hội chẩn hôm nay</span></div><div class="k" style="--c:#d97706" onclick="go('bn')" title="Xem danh sách bệnh nhân chờ hội chẩn"><i class="kic">⏳</i><b id="k3">–</b><span>Ca chờ hội chẩn</span></div><div class="k" style="--c:#7c3aed" onclick="go('sm')" title="Mở Sau mổ"><i class="kic">🩺</i><b id="k4">–</b><span>Đang nằm viện sau mổ</span></div></div>
+<div class="k4"><div class="k" style="--c:#1e7d43" onclick="go('nb')" title="Mở Nhận bệnh mới"><i class="kic">🏥</i><b id="k1">–</b><span>Ca bệnh mới hôm nay</span></div><div class="k" style="--c:#2563eb" onclick="go('hc')" title="Mở Hội chẩn"><i class="kic">📋</i><b id="k2">–</b><span>Ca hội chẩn hôm nay</span></div><div class="k" style="--c:#d97706" onclick="go('bn')" title="Xem danh sách bệnh nhân chờ hội chẩn"><i class="kic">⏳</i><b id="k3">–</b><span>Ca chờ hội chẩn</span></div><div class="k" style="--c:#7c3aed" onclick="go('sm')" title="Mở Nội trú"><i class="kic">🩺</i><b id="k4">–</b><span>Đang nằm viện</span></div></div>
 <div class="q"><div class="qc"><b>🏥 Nhận bệnh mới</b><p id="q1">Chưa mở file<br>Nhập bệnh, in phiếu hẹn và giấy tờ</p><button class="btn p" onclick="go('nb')">Mở</button></div>
 <div class="qc"><b>📋 Hội chẩn</b><p id="q2">Chưa mở file<br>Lọc theo ngày, in danh sách và BBHC</p><button class="btn p" onclick="go('hc')">Mở</button></div>
 <div class="qc"><b>💊 Phiếu công khai thuốc</b><p id="q3">0 phiếu đang mở</p><button class="btn p" onclick="go('ck')">Mở</button></div>
@@ -507,13 +507,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div class="page" id="p_sm"><div class="wt">
 <div class="smkw" id="smK"></div>
 <div class="wt-grid">
-<div class="card wt-l"><div class="wt-h"><b id="smCount">–</b><span class="wt-mu" id="smSub">sau mổ</span><span class="sp"></span><input id="smQ" class="wt-q" type="search" placeholder="Tìm mã BN, họ tên, chẩn đoán, phẫu thuật…"><button class="btn p" id="smNew" type="button">＋ Nhập ca sau mổ</button></div>
+<div class="card wt-l"><div class="wt-h"><b id="smCount">–</b><span class="wt-mu" id="smSub">nội trú</span><span class="sp"></span><input id="smQ" class="wt-q" type="search" placeholder="Tìm mã BN, họ tên, chẩn đoán, phẫu thuật…"><button class="btn p" id="smNew" type="button">＋ Nhập ca nội trú</button></div>
 <div class="smrm" id="smR"></div>
 <div class="wt-f" id="smF"></div>
 <div class="wt-mu" id="smH" hidden style="margin-bottom:8px"></div>
 <div class="wt-tw"><table class="wt-t"><thead><tr><th>Mã BN</th><th>Họ tên</th><th>Phòng nằm</th><th>Phẫu thuật</th><th>Ngày mổ</th><th>Tình trạng</th></tr></thead><tbody id="smB"></tbody></table></div>
 <div class="wt-empty" id="smE" hidden></div></div>
-<div class="card wt-r" id="smD"><div class="wt-empty">Chọn một bệnh nhân bên trái để xem diễn biến sau mổ.</div></div>
+<div class="card wt-r" id="smD"><div class="wt-empty">Chọn một bệnh nhân bên trái để xem diễn biến.</div></div>
 </div></div></div>
 <div class="page" id="p_qn"><div class="qgate"><div class="qcard"><div class="qlock">🔒</div><h2>Quản lý nghiên cứu</h2><p>Tab này được mã hóa. Nhập mật mã để mở.</p><div class="qrow"><input type="password" id="qnPw" placeholder="Mật mã" autocomplete="off"><button class="btn" id="qnEye" type="button" title="Hiện/ẩn">👁</button></div><div id="qnErr" class="qerr"></div><button class="btn p" id="qnGo" type="button">Mở khóa</button></div></div></div>
 <iframe class="page" id="fr_qn" style="display:none"></iframe><iframe class="page" id="fr_nb"></iframe><iframe class="page" id="fr_hc"></iframe><iframe class="page" id="fr_ck"></iframe><iframe class="page" id="fr_nc"></iframe></div>
@@ -535,7 +535,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div id="aeMsg" style="min-height:18px;font-size:12.5px;margin-bottom:8px"></div>
 <div style="text-align:right"><button class="btn" id="aeX">Đóng</button> <button class="btn" id="aeHc" style="display:none">Mở hội chẩn</button> <button class="btn p" id="aeOk">Lưu thay đổi</button></div></div></div>
 <div class="modal" id="mAbbr"><div class="mb" style="width:min(540px,92vw)"><h2 style="margin:0 0 2px">⌨️ Gõ tắt</h2><div style="color:#6b7d77;font-size:12.5px;margin-bottom:10px">Cài đặt chung cho tất cả các tab. Gõ chữ tắt rồi bấm Cách hoặc dấu câu (. , ; : ! ? )), chữ sẽ tự bung ra ở các ô nhập (không áp dụng cho họ tên, mã số, ngày, ô tìm kiếm).</div><div id="abRows" style="display:grid;gap:6px;max-height:42vh;overflow:auto"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="abAdd">➕ Thêm chữ tắt</button><button class="btn" id="abExpT" title="Xuất ra file .txt dạng Unikey">📤 Xuất .txt (Unikey)</button><button class="btn" id="abExpJ" title="Xuất ra file .json để sao lưu">📤 Xuất .json</button><button class="btn" id="abImp" title="Nhập từ file .txt dạng Unikey (chữ tắt:nội dung, mỗi dòng một mục)">📥 Nhập từ file</button><input type="file" id="abFile" accept=".txt,.csv,.json,text/plain,application/json" style="display:none"></div><div id="abMsg" style="font-size:12.5px;color:#0f766e;margin-top:6px"></div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="abX">Hủy</button><button class="btn p" id="abOk">Lưu</button></div></div></div>
-<div class="modal" id="mAbout"><div class="mb"><h2 style="margin:0 0 2px">Dashboard khoa Ngoại Phụ khoa</h2><div style="color:#6b7d77;font-size:12.5px;margin-bottom:12px">Phiên bản 6 · cập nhật 19/12/2026</div><div style="background:var(--alt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px"><b>Tác giả:</b> BS. Đoàn Trọng Nghĩa<br>Khoa Ngoại Phụ khoa, Bệnh viện Ung Bướu TP.HCM</div><ul style="padding-left:18px;line-height:1.6"><li>Thanh bên chuyển giữa Tổng quan, Bệnh nhân (EMR nội bộ), Hội chẩn, Sau mổ, Phiếu công khai thuốc và Nghiên cứu.</li><li>Tin nhắn nội bộ: nút 💬 Tin nhắn ở thanh trên — nhắn Cả khoa, nhắn riêng, gửi cho nhiều người, gắn bệnh nhân vào tin. Tin lưu chung trong file Hồ sơ khoa.</li><li>Ctrl K: tìm nhanh bệnh nhân; phím số 1–6: chuyển tab nhanh. Nút Tối/Sáng ở thanh trên: đổi chế độ.</li><li>Dữ liệu và đường dẫn file của mỗi công cụ được quản lý tập trung tại nút 📂 Tệp dữ liệu.</li><li>Thẻ Nghiên cứu: mở file lưu trữ hội chẩn (.xlsx), lập đề tài, chọn mẫu, thống kê và xuất dữ liệu ẩn danh. Chỉ đọc, không sửa file gốc.</li></ul><button class="btn p" onclick="this.closest('.modal').classList.remove('show')" style="float:right">Đóng</button><div style="clear:both"></div></div></div>
+<div class="modal" id="mAbout"><div class="mb"><h2 style="margin:0 0 2px">Dashboard khoa Ngoại Phụ khoa</h2><div style="color:#6b7d77;font-size:12.5px;margin-bottom:12px">Phiên bản 6 · cập nhật 19/12/2026</div><div style="background:var(--alt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px"><b>Tác giả:</b> BS. Đoàn Trọng Nghĩa<br>Khoa Ngoại Phụ khoa, Bệnh viện Ung Bướu TP.HCM</div><ul style="padding-left:18px;line-height:1.6"><li>Thanh bên chuyển giữa Tổng quan, Bệnh nhân (EMR nội bộ), Hội chẩn, Nội trú, Phiếu công khai thuốc và Nghiên cứu.</li><li>Tin nhắn nội bộ: nút 💬 Tin nhắn ở thanh trên — nhắn Cả khoa, nhắn riêng, gửi cho nhiều người, gắn bệnh nhân vào tin. Tin lưu chung trong file Hồ sơ khoa.</li><li>Ctrl K: tìm nhanh bệnh nhân; phím số 1–6: chuyển tab nhanh. Nút Tối/Sáng ở thanh trên: đổi chế độ.</li><li>Dữ liệu và đường dẫn file của mỗi công cụ được quản lý tập trung tại nút 📂 Tệp dữ liệu.</li><li>Thẻ Nghiên cứu: mở file lưu trữ hội chẩn (.xlsx), lập đề tài, chọn mẫu, thống kê và xuất dữ liệu ẩn danh. Chỉ đọc, không sửa file gốc.</li></ul><button class="btn p" onclick="this.closest('.modal').classList.remove('show')" style="float:right">Đóng</button><div style="clear:both"></div></div></div>
 <div class="modal" id="mSet"><div class="mb" style="width:min(520px,92vw)"><h2 style="margin:0 0 2px">⚙️ Cài đặt chung</h2><div style="color:#6b7d77;font-size:12.5px;margin-bottom:10px">Gõ tắt, cỡ chữ và vị trí in phiếu, danh sách điều dưỡng, ghi chú ở trang tổng quan… lưu theo từng máy.</div>
 <label class="v3ck"><input type="checkbox" id="setCap"><span><b>Tự viết hoa đầu câu</b><br><span style="color:#6b7d77;font-size:12.5px">Khi gõ trong các ô văn bản dài và tên cận lâm sàng; chữ gõ tắt đầu câu cũng bung ra có viết hoa.</span></span></label>
 <div class="v3box"><b>🖼 Xem phim (PACS)</b><div class="m">Dán địa chỉ trình xem web của PACS, dùng <code>{id}</code> làm chỗ điền mã số BN. Ví dụ: <code>http://pacs.tenbenhvien.vn/viewer?PatientID={id}</code>. Để trống nếu không dùng. Dashboard chỉ mở liên kết ở tab mới, không lấy hay lưu hình; cần máy đang trong mạng nội bộ/VPN bệnh viện.</div><input type="text" id="setPacs" placeholder="http://…/viewer?PatientID={id}" style="width:100%;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:8px"><div id="setPacsMsg" style="font-size:12px;margin-top:4px;min-height:16px"></div></div>
@@ -1146,7 +1146,7 @@ function uniSkin(k){
     st.textContent=UNI_CSS+UI_CSS+"@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}@media(max-width:640px){html .grid{grid-template-columns:minmax(0,1fr)!important}html .grid>*{min-width:0!important;grid-column:auto!important}html .thm-g2,html .app>.main{grid-template-columns:minmax(0,1fr)!important}html .thm-g2>*,html .app>.main>*{min-width:0!important;grid-column:auto!important}html .thm-df{grid-template-columns:repeat(2,minmax(0,1fr))!important}html .thm-df>button{min-width:0;min-height:42px;white-space:normal!important}html.thm-inframe .thm-docs .docrow{grid-template-columns:auto minmax(0,1fr)!important;justify-items:start}html.thm-inframe .thm-docs .docrow>label{grid-column:1/-1!important;white-space:normal!important}html.thm-hc .app>.main{display:block!important;overflow:visible!important;flex:none!important}html.thm-hc .main>.panel:not(.thm-drawer){height:auto!important}html.thm-hc .main>.panel:not(.thm-drawer)>.body{overflow:visible!important;flex:none!important}html.thm-hc .main>.panel:not(.thm-drawer)>.body>div:has(>table){flex:none!important;min-height:180px;max-height:70vh;overflow:auto!important}html.thm-inframe .thm-docs .docoff{width:52px!important;padding:4px!important}html.thm-inframe .roompick{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px}html.thm-hc div:has(>#btnDoiNgay)>button{white-space:normal!important;min-width:0!important;height:auto!important;min-height:42px;padding:5px 6px!important;font-size:12.5px!important}html .dateRow{flex-wrap:wrap!important}}"; d.documentElement.appendChild(st); uiWatch(d);
   }catch(e){}
 }
-const TITLES={ov:"Tổng quan",bn:"Bệnh nhân",nb:"Nhận bệnh mới",sm:"Sau mổ",hc:"Hội chẩn",ck:"Phiếu công khai thuốc",nc:"Nghiên cứu"};
+const TITLES={ov:"Tổng quan",bn:"Bệnh nhân",nb:"Nhận bệnh mới",sm:"Nội trú",hc:"Hội chẩn",ck:"Phiếu công khai thuốc",nc:"Nghiên cứu"};
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
 
@@ -2741,7 +2741,7 @@ function rmPick(q){
   var o=modal("rmPk",'<div class="wt-box" style="max-width:640px;width:96vw"><div class="wt-bh"><b style="flex:1">Thêm bệnh nhân vào '+esc(q.name)+'</b><button class="btn" id="rpX">✕ Đóng</button></div><div class="wt-bb"><input id="rpQ" class="wt-q" style="width:100%;box-sizing:border-box;margin-bottom:8px" placeholder="🔍 Tìm theo mã BN, họ tên, chẩn đoán…"><div id="rpL" style="max-height:52vh;overflow:auto"></div><div id="rpM" class="wt-msg" style="min-height:20px;margin-top:6px"></div><div style="text-align:right"><button type="button" class="btn p" id="rpS" disabled>Thêm vào phòng</button></div></div></div>');
   function n(){ var k=Object.keys(pick).length; $("rpS").disabled=!k; $("rpS").textContent=k?"Thêm "+k+" ca vào phòng":"Thêm vào phòng"; }
   function list(){ var tk=sn($("rpQ").value).split(/\s+/).filter(Boolean), V=P.filter(function(a){ return !tk.length||seq(sn([a.r.masobn,a.r.hoten,a.r.namsinh,a.r.chandoan,a.r.ptth].join(" ")),tk); });
-    $("rpL").innerHTML=V.length?V.map(function(a){ var k=keyOf(a.r), c=A.get(rmOf(a.r,a.x)); return '<label class="smrp"><input type="checkbox" data-k="'+esc(k)+'"'+(pick[k]?' checked':'')+'><span><b>'+esc(a.r.hoten)+'</b> <span class="wt-mu">'+esc([a.r.namsinh,a.r.masobn,a.x.hp!=null?"N+"+a.x.hp:""].filter(Boolean).join(" · "))+'</span>'+(c?' <span class="wt-pill w">đang ở '+esc(c.name)+'</span>':'')+'<br><span class="wt-mu">'+esc(a.r.ptth||a.r.chandoan||"")+'</span></span></label>'; }).join(""):'<div class="wt-mu">'+(P.length?'Không có ca nào khớp.':'Không còn ca sau mổ đang nằm viện nào để thêm.')+'</div>';
+    $("rpL").innerHTML=V.length?V.map(function(a){ var k=keyOf(a.r), c=A.get(rmOf(a.r,a.x)); return '<label class="smrp"><input type="checkbox" data-k="'+esc(k)+'"'+(pick[k]?' checked':'')+'><span><b>'+esc(a.r.hoten)+'</b> <span class="wt-mu">'+esc([a.r.namsinh,a.r.masobn,a.x.hp!=null?"N+"+a.x.hp:""].filter(Boolean).join(" · "))+'</span>'+(c?' <span class="wt-pill w">đang ở '+esc(c.name)+'</span>':'')+'<br><span class="wt-mu">'+esc(a.r.ptth||a.r.chandoan||"")+'</span></span></label>'; }).join(""):'<div class="wt-mu">'+(P.length?'Không có ca nào khớp.':'Không còn ca nội trú đang nằm viện nào để thêm.')+'</div>';
     $("rpL").querySelectorAll("input").forEach(function(c){ c.onchange=function(){ if(c.checked) pick[c.dataset.k]=1; else delete pick[c.dataset.k]; n(); }; }); }
   $("rpQ").oninput=list; $("rpX").onclick=function(){ o._close(); }; list();
   $("rpS").onclick=async function(){ this.disabled=true; var L=P.filter(function(a){ return pick[keyOf(a.r)]; }).map(function(a){ return rmPat(a.r); });
@@ -2753,7 +2753,7 @@ function rmSel(r,x){ var A=window.v6Rooms; if(!A||A.state()!=="ok"||x.out||!Stri
 /* ô "Phòng nằm" trong form nhập / sửa: ca mới mặc định theo phòng đang mở; lưu bệnh nhân xong thì xếp phòng luôn */
 function rmFld(r,isNew){ var A=window.v6Rooms; if(!A) return ""; var R=A.list(), c=rmOf(r,null)||(isNew&&RM!=="-"?RM:"");
   if(A.state()!=="ok") return '<span class="wt-mu">🛏 Muốn xếp phòng ngay khi nhập: mở “Tệp dữ liệu” và chọn / cấp quyền file Hồ sơ khoa.</span>';
-  if(!R.length) return '<span class="wt-mu">🛏 Chưa có phòng nằm nào'+(A.isBS()?' — bấm “＋ Tạo phòng” ở đầu tab Sau mổ để tạo.':' — BS. chính cần tạo phòng trước.')+'</span>';
+  if(!R.length) return '<span class="wt-mu">🛏 Chưa có phòng nằm nào'+(A.isBS()?' — bấm “＋ Tạo phòng” ở đầu tab Nội trú để tạo.':' — BS. chính cần tạo phòng trước.')+'</span>';
   return '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>🛏 Phòng nằm</b><select id="smFr"><option value="">Chưa xếp phòng</option>'+R.map(function(q){ return '<option value="'+esc(q.id)+'"'+(q.id===c?' selected':'')+'>'+esc((q.mine?"★ ":"")+q.name+(q.bs?" · "+q.bs:""))+'</option>'; }).join("")+'</select></label>'; }
 function rmWire(r){ var s=$("smRoom"); if(!s) return; s.onchange=async function(){ s.disabled=true; $("smRoomM").textContent="Đang lưu…"; var a=await window.v6Rooms.assign([rmPat(r)],s.value); if(a.err){ alert(a.err); } draw(); }; }
 
@@ -2770,7 +2770,7 @@ function match(r,x){
 function sorted(){ var pm=patMap(); return ROWS.map(function(r){ return {r:r,x:derive(r,pm)}; }).sort(function(a,b){ var A=a.x.mo==null?-1e15:a.x.mo, B=b.x.mo==null?-1e15:b.x.mo; return B-A; }); }
 function kpis(L){
   var n=function(f){ return L.filter(f).length; };
-  var k=[["nam",n(function(o){return o.x.nam;}),"Đang nằm viện sau mổ",0],["gpb",n(function(o){return o.x.gpbLate;}),"Chờ GPB > "+GPB_LIM+" ngày",1],["bc",n(function(o){return o.x.alert;}),"Biến chứng / theo dõi đặc biệt",1],
+  var k=[["nam",n(function(o){return o.x.nam;}),"Đang nằm viện",0],["gpb",n(function(o){return o.x.gpbLate;}),"Chờ GPB > "+GPB_LIM+" ngày",1],["bc",n(function(o){return o.x.alert;}),"Biến chứng / theo dõi đặc biệt",1],
     ["dk",n(function(o){return o.x.dk48;}),"Dự kiến ra viện 48 giờ tới",0],["tk14",n(function(o){return o.x.tk;}),"Hẹn tái khám 14 ngày tới",0],["hc",n(function(o){return o.x.hcLack;}),"Có GPB – chưa hội chẩn sau GPB",1]];
   $("smK").innerHTML=k.map(function(a){ return '<div class="smk'+(a[3]&&a[1]?' al':'')+(ST===a[0]?' on':'')+'" data-k="'+a[0]+'"><b>'+a[1]+'</b><span>'+a[2]+'</span></div>'; }).join("");
   $("smK").querySelectorAll("[data-k]").forEach(function(d){ d.onclick=function(){ var v=d.dataset.k; ST=(ST===v?"":v); LIM=300; draw(); }; });
@@ -2789,11 +2789,11 @@ function draw(){
   RL.forEach(function(q,i){ RN[q.id]={i:i,q:q}; });
   if(grp){ vis.forEach(function(o,i){ var g=rmOf(o.r,o.x); o.g=g; o.gi=g?RN[g].i:(o.x.out?1e6:1e5); o.ix=i; }); vis.sort(function(a,b){ return a.gi-b.gi||a.ix-b.ix; }); }
   var shown=vis.slice(0,LIM);
-  $("smCount").textContent=vis.length+" ca"; $("smSub").textContent="sau mổ"+(vis.length!==L.length?" (trong "+L.length+")":"");
+  $("smCount").textContent=vis.length+" ca"; $("smSub").textContent="nội trú"+(vis.length!==L.length?" (trong "+L.length+")":"");
   var H=$("smH"), msg="";
-  if(!INFO.has) msg="Chưa chọn file Sau mổ. Mở “Tệp dữ liệu” (góc trên bên phải) → Sau mổ → “Tạo file mới” hoặc “Chọn file”.";
-  else if(INFO.lost) msg="Không tìm thấy file Sau mổ (đã đổi tên, di chuyển, xóa hoặc đang đồng bộ). Mở “Tệp dữ liệu” → Sau mổ → “Đổi file”.";
-  else if(!INFO.granted) msg="Cần cấp quyền file Sau mổ: mở “Tệp dữ liệu” → Sau mổ → “Cấp quyền”.";
+  if(!INFO.has) msg="Chưa chọn file Sau mổ. Mở “Tệp dữ liệu” (góc trên bên phải) → Nội trú → “Tạo file mới” hoặc “Chọn file”.";
+  else if(INFO.lost) msg="Không tìm thấy file Sau mổ (đã đổi tên, di chuyển, xóa hoặc đang đồng bộ). Mở “Tệp dữ liệu” → Nội trú → “Đổi file”.";
+  else if(!INFO.granted) msg="Cần cấp quyền file Sau mổ: mở “Tệp dữ liệu” → Nội trú → “Cấp quyền”.";
   else if(LOADERR) msg=LOADERR;
   H.hidden=!msg; H.textContent=msg; H.classList.add("wt-warn");
   var B=$("smB"); B.innerHTML=shown.map(function(o){
@@ -2805,7 +2805,7 @@ function draw(){
      +'<td>'+(rq?'<b>'+esc(rq.q.name)+'</b>':'<span class="wt-mu">'+(x.out?'—':'Chưa xếp')+'</span>')+'</td><td>'+esc(r.ptth||r.chandoan||"—")+'</td>'
      +'<td>'+fs(x.mo)+(x.hp!=null?'<div class="wt-mu">N+'+x.hp+'</div>':'')+'</td><td><span class="wt-pill '+p[0]+'">'+esc(p[1])+'</span> '+extra+'</td></tr>';
   }).join("")+(vis.length>shown.length?'<tr class="wt-more"><td colspan="6"><button type="button" class="btn" id="smMore">Hiện thêm '+Math.min(300,vis.length-shown.length)+' ca (đang hiện '+shown.length+'/'+vis.length+')</button></td></tr>':'');
-  var E=$("smE"); E.hidden=vis.length>0; E.textContent=INFO.has&&INFO.granted&&!LOADERR?(ROWS.length?"Không có ca nào khớp bộ lọc.":"Chưa có ca sau mổ nào. Bấm “＋ Nhập ca sau mổ”."):"";
+  var E=$("smE"); E.hidden=vis.length>0; E.textContent=INFO.has&&INFO.granted&&!LOADERR?(ROWS.length?"Không có ca nào khớp bộ lọc.":"Chưa có ca nội trú nào. Bấm “＋ Nhập ca nội trú”."):"";
   B.querySelectorAll("tr.wr").forEach(function(tr){
     tr.onclick=function(){ SEL=tr.dataset.k; var prev=B.querySelector("tr.cur"); if(prev&&prev!==tr) prev.classList.remove("cur"); tr.classList.add("cur"); detail(); };
     tr.ondblclick=function(){ openForm(findRec(tr.dataset.k)); };
@@ -2833,7 +2833,7 @@ function wardHtml(L){
 function ago(n){ return n===0?"hôm nay":(n>0?n+" ngày trước":"còn "+(-n)+" ngày"); }
 function detail(){
   var D=$("smD"), r=findRec(SEL);
-  if(!r){ D.innerHTML='<div class="wt-empty">Chọn một bệnh nhân bên trái để xem diễn biến sau mổ.</div>'; return; }
+  if(!r){ D.innerHTML='<div class="wt-empty">Chọn một bệnh nhân bên trái để xem diễn biến.</div>'; return; }
   var x=derive(r), T=tdy(), ev_=[];
   var mo0=pd(r.ngaymo);
   var add=function(s,t,h,sub,cls){ var tt=pd(s); if(tt==null) return; ev_.push({t:tt,h:t+(mo0!=null&&tt>=mo0?" · HP "+Math.round((tt-mo0)/DAY):""),s:h,sub:sub||"",c:cls||""}); };
@@ -6505,7 +6505,7 @@ async function collect(){
   /* 2b. Sau mổ */
   h=ev("nb","window.smHandle&&window.smHandle()")||null; st=await perm(h,"readwrite");
   var smLost=false; if(h&&st==="granted"){ try{ await h.getFile(); }catch(e){ smLost=!!(e&&e.name==="NotFoundError"); } }
-  rows.push({id:"sm",label:"Sau mổ",name:h&&h.name,state:!h?"n":(smLost?"y":(st==="granted"?"g":"y")),txt:!h?"Chưa chọn file":(smLost?"Không tìm thấy file (đã đổi tên/di chuyển?) — bấm Đổi file để chọn lại":(st==="granted"?"Đã cấp quyền ghi":"Cần cấp quyền ghi")),
+  rows.push({id:"sm",label:"Nội trú (file Sau mổ)",name:h&&h.name,state:!h?"n":(smLost?"y":(st==="granted"?"g":"y")),txt:!h?"Chưa chọn file":(smLost?"Không tìm thấy file (đã đổi tên/di chuyển?) — bấm Đổi file để chọn lại":(st==="granted"?"Đã cấp quyền ghi":"Cần cấp quyền ghi")),
     btns:(h&&st!=="granted"?[{a:"sm.grant",t:"Cấp quyền",p:1}]:[]).concat([{a:"sm.pick",t:h?"Đổi file":"Chọn file",p:!h},{a:"sm.new",t:"Tạo file mới"}])});
   /* 2c. Hồ sơ khoa (v6.0) */
   { var zp="hs", zl="Hồ sơ khoa (ghi chú, người nhập BBHC, tin nhắn)";
@@ -6612,7 +6612,7 @@ async function iosBatch(){
   }
   if(slots.smFile){
     await feed(slots.smFile,function(){ return run(ev("nb","window.smPick(true,"+JSON.stringify(window.SM_HEAD||[])+")")); });
-    okNames.push("Sau mổ");
+    okNames.push("Nội trú");
     if(window.smShow) try{ window.smShow(); }catch(e){}
   }
   if(slots.hsFile){
@@ -7606,8 +7606,8 @@ async function openLanModal(){
         +'<p>Hiện App đang chạy ở chế độ <b>chỉ riêng máy tính này (127.0.0.1)</b> để bảo mật tối đa.</p>'
         +'<p>Để <b>đi phòng bằng iPhone / iPad kết nối trực tiếp</b> (đọc/ghi thẳng OneDrive của máy tính này, <b>không cần chọn file, không bị IT chặn</b>):</p>'
         +'<ol style="padding-left:20px;margin:8px 0">'
-        +'<li><b>Trên macOS:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Bat_Chia_Se_Di_Buong_macOS.command</b>.</li>'
-        +'<li><b>Trên Windows:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Bat_Chia_Se_Di_Buong_Windows.bat</b>.</li>'
+        +'<li><b>Trên macOS:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Cai_App_macOS.command</b> (cài lại 1 lần, chia sẻ tự bật).</li>'
+        +'<li><b>Trên Windows:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Cai_App_Windows.bat</b> (cài lại 1 lần, chia sẻ tự bật).</li>'
         +'<li>Bấm lại nút <b>🟢 Đi phòng iPhone</b> trên thanh công cụ để quét mã QR bằng Camera iPhone/iPad (hỗ trợ cả <b>Wi-Fi khoa</b> lẫn <b>Tailscale</b>).</li>'
         +'</ol></div>';
       return;
@@ -7724,31 +7724,30 @@ function buildWardList(){
   var api=window.v6WardApi, smMap=getSmMap();
   var all=(window.bnPats&&window.bnPats())||[];
   var q=normS(WR_STATE.q);
+  /* Đi phòng chỉ gồm bệnh nhân ĐANG NẰM VIỆN trong tab Nội trú (chưa ra viện / chuyển khoa); ca chưa có trong danh sách Bệnh nhân vẫn hiện */
+  var has=Object.create(null);
+  all=all.filter(function(p){ var s=smOfPat(p,smMap); if(!s||s.x.out) return false; has[String(p.id).replace(/\D/g,"")||normS(p.id)]=1; return true; });
+  Object.keys(smMap).forEach(function(k){ var s=smMap[k]; if(has[k]||s.x.out) return; all.push({gk:"id:"+k,id:s.r.masobn,n:s.r.hoten||"(chưa có tên)",y:s.r.namsinh||"",cd:s.r.chandoan||"",noBn:true}); });
   var items=all.map(function(p){
     var dot=api?api.dotOfG(p.gk):"";
     var sm=smOfPat(p,smMap);
     var smActive=!!(sm&&sm.x&&!sm.x.out);
     var notes=(api&&api.hsState()==="ok"&&p.id)?api.notesOf(p.id):[];
     var asg=(api&&api.hsState()==="ok"&&p.id)?api.asgOf(p.id,dot):null;
-    var isLive=!!(p.live||p.wait||smActive), room=(smActive&&window.v6Rooms)?window.v6Rooms.of(sm.r.masobn,sm.r.nhapkhoa):"";
-    return {p:p,dot:dot,sm:sm,smActive:smActive,notes:notes,asg:asg,isLive:isLive,room:room};
+    var room=(smActive&&window.v6Rooms)?window.v6Rooms.of(sm.r.masobn,sm.r.nhapkhoa):"";
+    return {p:p,dot:dot,sm:sm,smActive:smActive,notes:notes,asg:asg,room:room};
   });
   var counts={
-    live:0, wait:0, op:0, mine:0, sub:0, rm:{}, rm0:0
+    live:0, mine:0, sub:0, rm:{}, rm0:0
   };
   items.forEach(function(it){
-    if(it.isLive) counts.live++;
-    if(it.p.wait) counts.wait++;
-    if(it.smActive){ counts.op++; if(it.room) counts.rm[it.room]=(counts.rm[it.room]||0)+1; else counts.rm0++; }
+    if(it.smActive){ counts.live++; if(it.room) counts.rm[it.room]=(counts.rm[it.room]||0)+1; else counts.rm0++; }
     if(it.p.v6mine) counts.mine++;
     if(it.p.v6sub) counts.sub++;
   });
   var f=WR_STATE.filter, RO=Object.create(null);
   (window.v6Rooms?window.v6Rooms.list():[]).forEach(function(q,i){ RO[q.id]={i:i,name:q.name,t:q.name+(q.bs?" — "+q.bs:"")}; });
   var filtered=items.filter(function(it){
-    if(f==="live"&&!it.isLive) return false;
-    if(f==="wait"&&!it.p.wait) return false;
-    if(f==="op"&&!it.smActive) return false;
     if(f==="r:-"&&(!it.smActive||it.room)) return false;
     if(f.indexOf("r:")===0&&f!=="r:-"&&it.room!==f.slice(2)) return false;
     if(f==="mine"&&!it.p.v6mine) return false;
@@ -7759,8 +7758,8 @@ function buildWardList(){
     }
     return true;
   });
-  /* nhóm theo phòng nằm; ca chưa mổ chưa có phòng nằm nên đứng nhóm riêng ở cuối */
-  filtered.forEach(function(it){ var q=RO[it.room]; it.go=q?q.i:(it.smActive?1e5:(it.sm&&it.sm.r.nhapkhoa===it.dot?1e7:1e6)); it.gt=q?"🛏 "+q.t:(it.smActive?"Chưa xếp phòng":(it.go===1e7?"Đã ra viện / chuyển khoa":"Trước mổ")); });
+  /* nhóm theo phòng nằm; ca chưa xếp phòng đứng cuối */
+  filtered.forEach(function(it){ var q=RO[it.room]; it.go=q?q.i:1e5; it.gt=q?"🛏 "+q.t:"Chưa xếp phòng"; });
   filtered.sort(function(a,b){
     if(a.go!==b.go) return a.go-b.go;
     return String(a.p.n||"").localeCompare(String(b.p.n||""),"vi");
@@ -7993,8 +7992,6 @@ function renderWard(){
   if(!isCard){
     var chips=[
       {k:"live",t:"Đang nằm viện",n:C.live},
-      {k:"wait",t:"Chờ hội chẩn",n:C.wait},
-      {k:"op",t:"Sau mổ",n:C.op},
       (me.role==="bs"?{k:"sub",t:"Chờ BS xem",n:C.sub}:{k:"mine",t:"Của tôi",n:C.mine})
     ];
     h+='<div class="wr-bar">'+chips.map(function(c){
@@ -8004,7 +8001,7 @@ function renderWard(){
       var rc=function(k,tx,n){ return '<button type="button" class="wr-chip'+(WR_STATE.filter===k?' on':'')+'" data-f="'+E(k)+'">'+tx+' ('+n+')</button>'; };
       h+='<div class="wr-bar"><b style="flex:none;align-self:center;font-size:13px">🛏 Phòng nằm</b>'+rooms.map(function(q){ return rc("r:"+q.id,(q.mine?'★ ':'')+E(q.name)+(q.bs?' · '+E(q.bs):''),C.rm[q.id]||0); }).join("")+rc("r:-","Chưa xếp phòng",C.rm0)+'</div>';
     }
-    h+='<div class="wr-srch"><input id="wrQ" type="search" value="'+E(WR_STATE.q)+'" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, nội trú…" autocomplete="off">'
+    h+='<div class="wr-srch"><input id="wrQ" type="search" value="'+E(WR_STATE.q)+'" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, BS nội trú…" autocomplete="off">'
       +(list.length?'<button type="button" class="btn p" id="wrStart">▶ Đi phòng ('+list.length+')</button>':'')+'</div>';
 
     h+='<div class="wr-body">';
@@ -8023,7 +8020,7 @@ function renderWard(){
           +(p.cd?'<div class="wr-meta">'+E(p.cd)+'</div>':'')
           +'<div class="wr-pills">'
           +(p.wait?'<span class="wr-p warn">⏳ Chờ hội chẩn</span>':'')
-          +(it.smActive?'<span class="wr-p op">🩺 Sau mổ'+(it.sm.x&&it.sm.x.hp!=null?' · HP N'+it.sm.x.hp:'')+'</span>':'')
+          +(it.smActive?'<span class="wr-p op">🩺 '+(it.sm.x.hp!=null&&it.sm.x.hp>=0?'Sau mổ · HP N'+it.sm.x.hp:'Nội trú')+'</span>':'')
           +(rmQ?'<span class="wr-p">🛏 '+E(rmQ.name)+'</span>':'')
           +(it.asg?'<span class="wr-p">🎓 '+E(it.asg["Nội trú"])+'</span>':'')
           +(it.notes.length?'<span class="wr-p">📝 '+it.notes.length+'</span>':'')
@@ -8055,13 +8052,13 @@ function renderWard(){
       +(it.dot?'<span class="wr-p">📅 Đợt '+E(it.dot)+'</span>':'')
       +(p.wait?'<span class="wr-p warn">⏳ Chờ hội chẩn</span>':'')
       +(p.done?'<span class="wr-p ok">✓ Đã hội chẩn</span>':'')
-      +(it.smActive?'<span class="wr-p op">🩺 Sau mổ'+(it.sm.x&&it.sm.x.hp!=null?' · Hậu phẫu N'+it.sm.x.hp:'')+(it.sm.r&&it.sm.r.pt?' · '+E(it.sm.r.pt):'')+'</span>':'')
+      +(it.smActive?'<span class="wr-p op">🩺 '+(it.sm.x.hp!=null&&it.sm.x.hp>=0?'Sau mổ · Hậu phẫu N'+it.sm.x.hp:'Nội trú')+(it.sm.r&&it.sm.r.pt?' · '+E(it.sm.r.pt):'')+'</span>':'')
       +(it.asg?'<span class="wr-p">🎓 '+E(it.asg["Nội trú"])+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
-      +'<button type="button" class="btn p" id="wrEmr">🗂 EMR đầy đủ</button>'
+      +(p.noBn?'':'<button type="button" class="btn p" id="wrEmr">🗂 EMR đầy đủ</button>')
       +(pacs?'<button type="button" class="btn" id="wrPacs">🖼 Xem phim PACS</button>':'')
-      +(it.sm?'<button type="button" class="btn" id="wrSm">🩺 Chi tiết sau mổ</button>':'')
+      +(it.sm?'<button type="button" class="btn" id="wrSm">🩺 Chi tiết nội trú</button>':'')
       +'</div></div>';
 
     /* Ghi chú đi phòng */
