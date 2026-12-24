@@ -7432,12 +7432,17 @@ function openSave(){
         +(s.t?'<div class="sv-m '+(s.c||'')+'">'+H(s.t)+'</div>':'')
         +(s.ready?'<button type="button" class="btn p" data-s="'+i+'">Bước 2: Lưu đè lên OneDrive</button><div class="wt-mu" style="margin-top:6px;font-size:12.5px">Chọn “Lưu vào Tệp” → OneDrive → Hội chẩn → Lưu → <b>Thay thế</b>. Nhớ giữ nguyên tên file.</div>'
           :'<button type="button" class="btn p" data-c="'+i+'"'+(s.busy?' disabled':'')+'>'+(s.busy?'Đang đối chiếu…':'Bước 1: Chọn file này trên OneDrive để đối chiếu')+'</button>')
-        +(s.alt?'<button type="button" class="btn" data-alt="'+i+'">Lưu thành file riêng (không ghi đè)</button>':'')+'</div>'; }).join("")+'</div></div>';
+        +(s.alt?'<button type="button" class="btn" data-alt="'+i+'">Lưu thành file riêng (không ghi đè)</button>':'')+'<button type="button" class="btn" data-d="'+i+'" style="color:#b91c1c;border-color:#f3b4b4">🗑 Bỏ thay đổi, không lưu</button></div>'; }).join("")+'</div></div>';
   }
   o.onclick=async function(e){
     var b=e.target.closest("button"); if(!b) return;
     if(b.dataset.x){ o.remove(); return; }
-    var nm=b.dataset.c||b.dataset.s||b.dataset.alt, r=REC[nk(nm)]; if(!r) return;
+    var nm=b.dataset.c||b.dataset.s||b.dataset.alt||b.dataset.d, r=REC[nk(nm)]; if(!r) return;
+    if(b.dataset.d){
+      if(!confirm("Bỏ "+r.n+" thay đổi chưa lưu trong “"+r.name+"”?\n\nCác thay đổi này chỉ có trên iPhone, bỏ rồi KHÔNG lấy lại được. File trên OneDrive giữ nguyên.\n\nOK: bỏ và tải lại app. Hủy: giữ lại.")) return;
+      await keep(Object.assign({},r,{bytes:r.base||r.bytes,n:0,mod:Math.max(Date.now(),(r.mod||0)+1)})); delete ST[r.name];
+      o.remove(); setTimeout(function(){ location.reload(); },150); return;
+    }
     if(b.dataset.c){
       var f=await pickRaw(); if(!f) return;
       if(nk(f.name)!==nk(r.name)){ ST[r.name]={t:"File vừa chọn là “"+f.name+"”, không phải “"+r.name+"”. Hãy chọn lại đúng file.",c:"bad"}; return draw(); }
