@@ -2430,27 +2430,38 @@ function stagePill(p){
   if(p.live) return '<span class="wt-pill c">đang nằm viện</span>';
   return '<span class="wt-pill">lưu trữ</span>';
 }
+/* Thu gọn tab Bệnh nhân: mặc định chỉ hiện ca đang theo dõi; gõ tìm thì tìm cả ca cũ */
+var PER=(function(){ try{ var v=localStorage.getItem("npk_bn_per"); if(v==="act"||v==="30"||v==="90"||v==="0") return v; }catch(e){} return "act"; })();
+function perOk(p,k){ if(k==="0") return true; var D=86400000, TD=TODAY();
+  if(k==="act") return !!(p.wait||p.booked||p.live||p.v6sub||p.v6ret||(p.t!=null&&p.t>=TD-30*D)||(p.op&&!!inHosp()[String(p.id||"").replace(/\D/g,"")]));
+  return !!(p.wait||p.booked||p.live||(p.t!=null&&p.t>=TD-(+k)*D)); }
+var _ih=null,_ihT=0; function inHosp(){ if(_ih&&Date.now()-_ihT<3000) return _ih; _ih=Object.create(null); _ihT=Date.now(); try{ ((window.smData&&window.smData())||[]).forEach(function(it){ if(it&&it.x&&!it.x.out&&it.r){ var k=String(it.r.masobn||"").replace(/\D/g,""); if(k) _ih[k]=1; } }); }catch(e){} return _ih; }
+function inPer(p){ return perOk(p,PER); }
+function perChips(srch){ if(srch) return '<span class="wt-mu" style="align-self:center;margin-right:6px">🔎 Đang tìm trong tất cả '+PATS.length+' ca</span><span class="wt-sep"></span>';
+  var L=[["act","Đang theo dõi"],["30","30 ngày"],["90","3 tháng"],["0","Tất cả thời gian"]];
+  return L.map(function(x){ return chip("p:"+x[0],(x[0]==="act"?"📌 ":"")+x[1],PER===x[0],x[0]==="0"?PATS.length:PATS.filter(function(p){ return perOk(p,x[0]); }).length); }).join("")+'<span class="wt-sep"></span>'; }
 function paintTable(force){
   if(window.v6Mark) PATS.forEach(window.v6Mark);
+  var srch=!!(String(Q||"").trim()||window.__bnNoId||window.__bnToday||window.__bnLong), BASE=srch?PATS:PATS.filter(inPer);
   var cntA=0,cntB=0,cntC=0,cntW=0,cntBk=0,cntD=0,cntOp=0;
-  for(var ci=0;ci<PATS.length;ci++){
-    var cp=PATS[ci];
+  for(var ci=0;ci<BASE.length;ci++){
+    var cp=BASE[ci];
     if(cp.phong==="A") cntA++; else if(cp.phong==="B") cntB++; else if(cp.phong==="C") cntC++;
     if(cp.wait) cntW++;
     if(cp.booked) cntBk++;
     if(cp.fin) cntD++;
     if(cp.op) cntOp++;
   }
-  var cnt=function(f){ return PATS.filter(f).length; };
+  var cnt=function(f){ return BASE.filter(f).length; };
   var on=function(k){ return ST.indexOf(k)>=0; }, ro=function(k){ return RM.indexOf(k)>=0; };
-  var fHtml=chip("s:all","Tất cả",!ST.length&&!RM.length,PATS.length)
+  var fHtml=perChips(srch)+chip("s:all","Tất cả",!ST.length&&!RM.length,BASE.length)
     +chip("r:A","Phòng A",ro("A"),cntA)+chip("r:B","Phòng B",ro("B"),cntB)+chip("r:C","Phòng C",ro("C"),cntC)
     +'<span class="wt-sep"></span>'
     +chip("s:wait","⏳ Chờ hội chẩn",on("wait"),cntW)
     +chip("s:booked","Đã hẹn hội chẩn",on("booked"),cntBk)
     +chip("s:done","Đã hội chẩn",on("done"),cntD)
     +chip("s:op","🩺 Đã mổ",on("op"),cntOp)+(window.v6Chips?window.v6Chips(cnt,on,chip):"");
-  var vis=PATS.filter(match), shown=vis.slice(0,LIM);
+  var vis=BASE.filter(match), shown=vis.slice(0,LIM);
   var bHtml=shown.map(function(p){
     var noId=!String(p.id||"").trim(), o=groupEps(p.gk).length, wk=p.wait&&p.wait.key, nc=window.v6Cnt?window.v6Cnt(p.id):0;
     return '<tr class="wr'+(p.gk===CURG?' cur':'')+'" data-g="'+esc(p.gk)+'">'
@@ -2476,14 +2487,14 @@ function paintTable(force){
   $("wtB").innerHTML=bHtml;
   var wh=$("wtH"); if(ae){ wh.textContent=ae; wh.hidden=false; wh.style.color="#c01525"; } else { wh.style.color=""; wh.hidden=(nArc>0||nHx>0); }
   var E=$("wtE"); E.hidden=vis.length>0;
-  E.textContent=PATS.length?"Không có bệnh nhân nào khớp bộ lọc hoặc từ khóa.":"Chưa có bệnh nhân nào. Hãy mở file ở nút “📂 File dữ liệu” (danh sách bệnh mới, hội chẩn, file lưu trữ).";
+  E.textContent=PATS.length?(BASE.length<PATS.length?"Không có bệnh nhân nào khớp trong khoảng đang xem. Bấm “Tất cả thời gian” hoặc gõ tên / mã BN để tìm cả ca cũ.":"Không có bệnh nhân nào khớp bộ lọc hoặc từ khóa."):"Chưa có bệnh nhân nào. Hãy mở file ở nút “📂 File dữ liệu” (danh sách bệnh mới, hội chẩn, file lưu trữ).";
   $("wtB").querySelectorAll("tr.wr").forEach(function(tr){ tr.onclick=function(e){ if(e.target.classList.contains("wt-ck")||e.target.closest(".wt-x")) return; CURG=tr.dataset.g; var prev=$("wtB").querySelector("tr.cur"); if(prev&&prev!==tr) prev.classList.remove("cur"); tr.classList.add("cur"); }; });
   $("wtB").querySelectorAll(".wt-emr").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); if(window.v6Emr) window.v6Emr(b.dataset.g); }; });
   $("wtB").querySelectorAll(".wt-pr").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); quickPrint(b.dataset.g); }; });
   $("wtB").querySelectorAll(".wt-ck").forEach(function(cb){ cb.onchange=function(){ if(cb.checked) SELK[cb.dataset.k]=1; else delete SELK[cb.dataset.k]; bar(); }; });
   $("wtB").querySelectorAll(".wt-sk").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); skAsk([b.dataset.k]); }; });
   var mo=$("wtMore"); if(mo) mo.onclick=function(){ LIM+=300; paintTable(true); };
-  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; var multi=e.ctrlKey||e.metaKey; if(f[1]==="all"){ ST=[]; RM=[]; } else { var arr=(f[0]==="s")?ST:RM, i=arr.indexOf(f[1]), n; if(multi){ n=arr.slice(); if(i>=0) n.splice(i,1); else n.push(f[1]); } else n=(i>=0&&arr.length===1)?[]:[f[1]]; if(f[0]==="s") ST=n; else RM=n; } paintTable(true); }; });
+  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; var multi=e.ctrlKey||e.metaKey; if(f[0]==="p"){ PER=f[1]; try{ localStorage.setItem("npk_bn_per",PER); }catch(x){} } else if(f[1]==="all"){ ST=[]; RM=[]; } else { var arr=(f[0]==="s")?ST:RM, i=arr.indexOf(f[1]), n; if(multi){ n=arr.slice(); if(i>=0) n.splice(i,1); else n.push(f[1]); } else n=(i>=0&&arr.length===1)?[]:[f[1]]; if(f[0]==="s") ST=n; else RM=n; } paintTable(true); }; });
   bar(); try{ $("bbn").textContent=ROWS.length; }catch(e){} todo();
 }
 function draw(force){
@@ -2643,7 +2654,7 @@ window.bnEmr=function(key){ var g=/^id:/.test(String(key))?key:gid(key); var cur
   var pm=null; eps.forEach(function(it0){ if(pm) return; subs(it0).forEach(function(it){ var m=it.m; if(!pm&&m&&m.nb&&m.nb.phong&&!sure(m)&&String(m.id||"").trim()) pm=m; }); });
   return {cur:cur,dot:eps.length?String(itDate(eps[0])||""):"",n:eps.length,html:tlBody(eps,cur.id,true),wire:wireTl,edKey:mEd?mEd.key:"",hasOp:!!(window.smHas&&window.smHas(cur.id)),push:pm}; };
 window.bnEdit=function(k){ var m=ALL&&ALL.map[k]; if(m) openArcEdit(m,(m.hc&&m.hc.length)?m.hc[m.hc.length-1].i:-1); };
-window.bnGoto=function(id){ var g=gid(id); CURG=g; ST=[]; RM=[]; Q=""; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; if($("wtQ")) $("wtQ").value=""; go("bn"); setTimeout(function(){ draw(true); },50); };
+window.bnGoto=function(id){ var g=gid(id); CURG=g; ST=[]; RM=[]; Q=""; PER="0"; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; if($("wtQ")) $("wtQ").value=""; go("bn"); setTimeout(function(){ draw(true); },50); };
 window.wtShow=function(){
   if(!$("wtDate").value){ var d=""; try{ d=ev("hc","hoiChanNgay")||""; }catch(e){} var m=String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); var t=new Date();
     $("wtDate").value=m?(m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)):(t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)); }
@@ -2664,7 +2675,7 @@ document.addEventListener("wheel",function(e){
   }
   e.preventDefault();
 },{passive:false});
-window.wtOpen=function(key){ var m=null; try{ m=collect().all.map[key]; }catch(e){} CURG=m?m.gk:key; Q=""; ST=[]; RM=[]; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; $("wtQ").value=""; go("bn"); setTimeout(function(){ ago(true); draw(true); },400); };
+window.wtOpen=function(key){ var m=null; try{ m=collect().all.map[key]; }catch(e){} CURG=m?m.gk:key; Q=""; ST=[]; RM=[]; PER="0"; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; $("wtQ").value=""; go("bn"); setTimeout(function(){ ago(true); draw(true); },400); };
 $("wtQ").addEventListener("input",function(){ Q=this.value; LIM=300; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; clearTimeout(_qTimer); _qTimer=setTimeout(function(){ paintTable(true); },120); });
 $("wtGo").onclick=pushSel;
 $("wtSkip").onclick=function(){ skAsk(Object.keys(SELK)); };
