@@ -581,7 +581,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <button class="nav" id="bAbout" title="Giới thiệu"><span>ⓘ</span><span class="lb">Giới thiệu</span></button>
 <button class="collapse" id="bMini" title="Thu gọn cột bên trái">« Thu gọn</button>
 <div class="sm">Thiết kế bởi<br><b>BS. Đoàn Trọng Nghĩa</b><br>v6</div></div>
-<div class="wrap"><div class="top"><h2 id="ttl">Tổng quan</h2><div class="sbox" onclick="openSearch()" title="Bấm hoặc nhấn Ctrl K để tìm nhanh bệnh nhân"><div class="search-trigger"><span class="st-icon">🔍</span><span class="st-text">Tìm nhanh bệnh nhân...</span><kbd class="st-kbd">Ctrl K</kbd></div></div><div class="sp"></div><button class="btn" id="bBack" type="button" style="display:none" title="Về danh sách bệnh nhân">← Danh sách bệnh nhân</button><button class="btn" id="bWard" type="button" title="Chế độ Đi phòng (tối ưu cho iPhone/iPad & đi phòng)">🩺 Đi phòng</button><button class="btn" id="bLanShare" type="button" hidden title="Chia sẻ dữ liệu đi phòng trực tiếp sang iPhone/iPad qua Wi-Fi khoa / Tailscale">📱 Đi phòng iPhone</button><button class="btn" id="bIosFont" type="button" hidden title="Cỡ chữ trên iPhone/iPad" style="font-weight:800">Aa</button><button class="btn p" id="bIosAll" type="button" hidden title="Chọn lại một lượt các file trong thư mục Hội chẩn trên OneDrive để lấy dữ liệu mới nhất từ máy khoa">🔄 Cập nhật tất cả file</button><button class="btn" id="bHub" type="button" title="File dữ liệu: mở và cấp quyền file cho tất cả các tab">📂 File dữ liệu <span id="bHubN" class="hubn" hidden>0</span></button><span class="btn" id="tdate" style="cursor:default;background:var(--alt)"></span><button class="btn" id="bTog">🌙 Tối</button></div>
+<div class="wrap"><div class="top"><h2 id="ttl">Tổng quan</h2><div class="sbox" onclick="openSearch()" title="Bấm hoặc nhấn Ctrl K để tìm nhanh bệnh nhân"><div class="search-trigger"><span class="st-icon">🔍</span><span class="st-text">Tìm nhanh bệnh nhân...</span><kbd class="st-kbd">Ctrl K</kbd></div></div><div class="sp"></div><button class="btn" id="bBack" type="button" style="display:none" title="Về danh sách bệnh nhân">← Danh sách bệnh nhân</button><button class="btn" id="bWard" type="button" title="Chế độ Đi phòng (tối ưu cho iPhone/iPad & đi phòng)">🩺 Đi phòng</button><button class="btn" id="bLanShare" type="button" hidden title="Kết nối điện thoại / máy tính bảng (iPhone, iPad, Android) qua Wi-Fi khoa / Tailscale để đi phòng, ghi chú, xem dữ liệu">📱 Kết nối điện thoại</button><button class="btn" id="bIosFont" type="button" hidden title="Cỡ chữ trên iPhone/iPad" style="font-weight:800">Aa</button><button class="btn p" id="bIosAll" type="button" hidden title="Chọn lại một lượt các file trong thư mục Hội chẩn trên OneDrive để lấy dữ liệu mới nhất từ máy khoa">🔄 Cập nhật tất cả file</button><button class="btn" id="bHub" type="button" title="File dữ liệu: mở và cấp quyền file cho tất cả các tab">📂 File dữ liệu <span id="bHubN" class="hubn" hidden>0</span></button><span class="btn" id="tdate" style="cursor:default;background:var(--alt)"></span><button class="btn" id="bTog">🌙 Tối</button></div>
 <div id="hubPop" hidden><div class="card" id="hub"><div class="hb-h"><b>📂 File dữ liệu</b><span class="hb-mu">Mở và cấp quyền một lần ở đây — tất cả các tab dùng chung</span><span class="sp"></span><span id="hbMsg" class="hb-msg"></span><button class="btn p" id="hbAll" type="button">🔓 Cấp quyền tất cả</button></div><div id="hbRows"></div></div></div>
 <div class="stage"><div class="page on" id="p_ov"><div class="ov">
 <div class="k4"><div class="k" style="--c:#1e7d43" onclick="go('nb')" title="Mở Nhận bệnh mới"><i class="kic">🏥</i><b id="k1">–</b><span>Ca bệnh mới hôm nay</span></div><div class="k" style="--c:#2563eb" onclick="go('hc')" title="Mở Hội chẩn"><i class="kic">📋</i><b id="k2">–</b><span>Ca hội chẩn hôm nay</span></div><div class="k" style="--c:#d97706" onclick="go('bn')" title="Xem danh sách bệnh nhân chờ hội chẩn"><i class="kic">⏳</i><b id="k3">–</b><span>Ca chờ hội chẩn</span></div><div class="k" style="--c:#7c3aed" onclick="go('sm')" title="Mở Nội trú"><i class="kic">🩺</i><b id="k4">–</b><span>Đang nằm viện</span></div></div>
@@ -2549,9 +2549,9 @@ function tlBody(eps,pid,desc){
     SB.forEach(function(x){
       var rows=x.m?hcRows(x.m):[x.x];
       rows.forEach(function(r){ if(!r) return; anyRow=true; var d=r.ds||{}, f=r.full||{}, g=function(k){ var v=f[k]; if(v==null||String(v).trim()==="") v=d[k]; return v==null?"":String(v); };
-        var hx=g("huongxutri"); if(!r.full&&hx&&seenHx[hx]) return; seenHx[hx]=1;
+        var hx=g("huongxutri").trim(); if(!r.full&&hx&&seenHx[hx]) return; if(!hx&&!r.full&&Object.keys(seenHx).length) return; seenHx[hx]=1;
         var bt=""; if(r.full){ TLE.push(r); bt=(window.v6BbTag?' '+window.v6BbTag((r.ds&&r.ds.bb)||(r.full&&r.full.bb)):'')+' <button type="button" class="btn p wtl-bb" data-tle="'+(TLE.length-1)+'" title="Mở cửa sổ biên bản hội chẩn của đợt này — trong đó có xem, in và tải">Xem BBHC</button>'; }
-        card+='<div style="margin-top:7px"><span class="wtl-tag g">HƯỚNG XỬ TRÍ</span><b>'+esc(hx||"(chưa ghi)")+'</b>'+bt+'</div>';
+        if(!hx&&!r.full) return; card+='<div style="margin-top:7px"><span class="wtl-tag g">HƯỚNG XỬ TRÍ</span><b>'+esc(hx||"(chưa ghi)")+'</b>'+bt+'</div>';
       });
       if(x.m&&x.m.hc&&x.m.hc.length) anyHc=true;
     });
@@ -7711,7 +7711,7 @@ if(bLan && window.__NPK_BRIDGE__ && !window.__NPK_BRIDGE__.remote){
   bLan.hidden=false;
   if(window.__NPK_BRIDGE__.lan){
     bLan.classList.add("lan-live");
-    bLan.textContent="🟢 Đi phòng iPhone";
+    bLan.textContent="🟢 Kết nối điện thoại";
   }
   bLan.onclick=function(){ openLanModal(); };
 }
@@ -7722,7 +7722,7 @@ async function openLanModal(){
   document.body.appendChild(ov);
   function closeM(){ ov.remove(); }
   ov.onclick=function(e){ if(e.target===ov) closeM(); };
-  ov.innerHTML='<div class="wt-box" style="max-width:560px;width:96vw"><div class="wt-bh"><b style="flex:1">📱 Kết nối Đi phòng iPhone / iPad (Trực tiếp 1 chạm)</b><button type="button" class="btn" id="lanX">✕ Đóng</button></div><div class="wt-bb" id="lanBody" style="font-size:14px;line-height:1.55">Đang kiểm tra trạng thái…</div></div>';
+  ov.innerHTML='<div class="wt-box" style="max-width:560px;width:96vw"><div class="wt-bh"><b style="flex:1">📱 Kết nối điện thoại (iPhone, iPad, Android)</b><button type="button" class="btn" id="lanX">✕ Đóng</button></div><div class="wt-bb" id="lanBody" style="font-size:14px;line-height:1.55">Đang kiểm tra trạng thái…</div></div>';
   document.getElementById("lanX").onclick=closeM;
   var body=document.getElementById("lanBody");
   var B=window.__NPK_BRIDGE__;
@@ -7736,11 +7736,11 @@ async function openLanModal(){
     if(!j||!j.lan){
       body.innerHTML='<div style="padding:4px 0">'
         +'<p>Hiện App đang chạy ở chế độ <b>chỉ riêng máy tính này (127.0.0.1)</b> để bảo mật tối đa.</p>'
-        +'<p>Để <b>đi phòng bằng iPhone / iPad kết nối trực tiếp</b> (đọc/ghi thẳng OneDrive của máy tính này, <b>không cần chọn file, không bị IT chặn</b>):</p>'
+        +'<p>Để <b>dùng điện thoại / máy tính bảng kết nối trực tiếp</b> (đọc/ghi thẳng OneDrive của máy tính này, <b>không cần chọn file, không bị IT chặn</b>):</p>'
         +'<ol style="padding-left:20px;margin:8px 0">'
         +'<li><b>Trên macOS:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Cai_App_macOS.command</b> (cài lại 1 lần, chia sẻ tự bật).</li>'
         +'<li><b>Trên Windows:</b> Mở thư mục <code>App_May_Tinh</code> → nhấp đúp <b>Cai_App_Windows.bat</b> (cài lại 1 lần, chia sẻ tự bật).</li>'
-        +'<li>Bấm lại nút <b>🟢 Đi phòng iPhone</b> trên thanh công cụ để quét mã QR bằng Camera iPhone/iPad (hỗ trợ cả <b>Wi-Fi khoa</b> lẫn <b>Tailscale</b>).</li>'
+        +'<li>Bấm lại nút <b>🟢 Kết nối điện thoại</b> trên thanh công cụ để quét mã QR bằng camera điện thoại (hỗ trợ cả <b>Wi-Fi khoa</b> lẫn <b>Tailscale</b>).</li>'
         +'</ol></div>';
       return;
     }
@@ -7760,12 +7760,12 @@ async function openLanModal(){
     body.innerHTML='<div style="text-align:center">'
       +'<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#e2f3ea;color:#17794a;font-weight:700;font-size:13px;margin-bottom:10px">🟢 Đang chia sẻ Đi phòng nội bộ (cổng '+E(j.port)+')</div>'
       +'<div id="lanQrBox">'+qrHtml+'</div>'
-      +'<div style="font-size:12.5px;color:var(--mu)">Quét mã QR bằng Camera iPhone/iPad để vào thẳng chế độ <b>🩺 Đi phòng</b> (tự nhớ 30 ngày)</div>'
+      +'<div style="font-size:12.5px;color:var(--mu)">Quét mã QR bằng camera điện thoại để vào thẳng chế độ <b>🩺 Đi phòng</b> (tự nhớ 30 ngày)</div>'
       +'<div style="margin:10px 0 4px;font-size:13px;color:var(--mu)">Hoặc mở địa chỉ bên dưới và nhập <b>Mã PIN 6 số</b>:</div>'
       +'<div style="font-size:28px;font-weight:800;letter-spacing:5px;color:var(--br);margin-bottom:8px">'+E(pinFmt||"—")+'</div>'
       +'</div>'
       +(listHtml||'<div class="wt-mu">Chưa phát hiện địa chỉ Wi-Fi LAN hoặc Tailscale — hãy kiểm tra kết nối mạng của máy tính.</div>')
-      +'<div class="wt-mu" style="margin-top:10px;font-size:12.5px">💡 Mẹo: Trên Safari iPhone/iPad sau khi quét xong, bấm <b>Chia sẻ (□↑) → Thêm vào MH chính</b> để tạo biểu tượng Đi phòng trực tiếp 1 chạm.</div>'
+      +'<div class="wt-mu" style="margin-top:10px;font-size:12.5px">💡 Mẹo: Trên iPhone/iPad (Safari) sau khi quét xong, bấm <b>Chia sẻ (□↑) → Thêm vào MH chính</b> để tạo biểu tượng Đi phòng trực tiếp 1 chạm.</div>'
       +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
       +'<button type="button" class="btn" id="lanStop" style="color:#c01525;border-color:#e5a9af">⏹ Tắt chia sẻ Đi phòng</button>'
       +'<button type="button" class="btn p" id="lanOk">Đóng</button></div>';
@@ -7774,10 +7774,10 @@ async function openLanModal(){
     body.querySelectorAll(".lan-qr").forEach(function(b){ b.onclick=function(){ var box=document.getElementById("lanQrBox"); if(box&&window.v6QrSvg) box.innerHTML='<div style="width:210px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line);margin:0 auto 10px">'+window.v6QrSvg(b.dataset.q)+'</div>'; }; });
     var bs=document.getElementById("lanStop");
     if(bs) bs.onclick=async function(){
-      if(!confirm("Tắt chế độ chia sẻ Đi phòng? Các iPhone/iPad đang kết nối sẽ ngắt kết nối cho tới khi bật lại.")) return;
+      if(!confirm("Tắt chế độ chia sẻ Đi phòng? Các điện thoại đang kết nối sẽ ngắt kết nối cho tới khi bật lại.")) return;
       try{ await fetch("/api/lan-stop",{method:"POST",headers:{"X-NPK-Token":B.token}}); }catch(e){}
       closeM();
-      if(bLan){ bLan.classList.remove("lan-live"); bLan.textContent="📱 Đi phòng iPhone"; }
+      if(bLan){ bLan.classList.remove("lan-live"); bLan.textContent="📱 Kết nối điện thoại"; }
     };
   }catch(err){
     body.innerHTML='<div style="color:#c01525">Không đọc được thông tin chia sẻ: '+E(err&&err.message||err)+'</div>';
