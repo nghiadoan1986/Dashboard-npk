@@ -2782,6 +2782,8 @@ function derive(r, pm){
   if(gk!=null){ var p=patOf(r,pm); if(p){ var hc=p.hcT; x.hcLack=!(p.wait||p.booked)&&!(hc!=null&&hc>=gk); } }
   /* chỉ cảnh báo ca ĐÃ nhập thông tin sau mổ (có ngày mổ); dòng mới tạo chưa có ngày mổ thì không cảnh báo */
   if(mo==null){ x.gpbWait=x.gpbLate=x.alert=x.bc=x.dk48=x.tk=x.tkAny=x.hcLack=false; x.gpbDays=null; }
+  /* tab Nội trú chỉ tính bệnh nhân ĐANG NẰM VIỆN: ca đã ra viện / chuyển khoa không còn cảnh báo */
+  if(x.out){ x.gpbLate=x.alert=x.dk48=x.hcLack=false; }
   return x;
 }
 function patOf(r, pm){
@@ -2822,7 +2824,7 @@ async function load(force){
   try{ if(window.v6Rooms) await window.v6Rooms.load(); }catch(e){}
   draw(); try{ if(window.thTodo) window.thTodo(); }catch(e){} badge();
 }
-function badge(){ var b=$("bsm"); if(!b) return; var n=ROWS.filter(function(r){ return !pd(r.rv)&&!pd(r.ckngay); }).length; b.textContent=INFO.has?n:"–"; }
+function badge(){ var b=$("bsm"); if(!b) return; var pm=patMap(), n=ROWS.filter(function(r){ return derive(r,pm).nam; }).length; b.textContent=INFO.has?n:"–"; }
 
 /* ---- PHÒNG NẰM (chia ca đang nằm viện theo từng phòng) ---- */
 var RM="", RMGRP=true; try{ RMGRP=localStorage.getItem("npk_sm_grp")!=="0"; }catch(e){}
@@ -2895,16 +2897,16 @@ function sorted(){ var pm=patMap(); return ROWS.map(function(r){ return {r:r,x:d
 function kpis(L){
   var n=function(f){ return L.filter(f).length; };
   var k=[["nam",n(function(o){return o.x.nam;}),"Đang nằm viện",0],["gpb",n(function(o){return o.x.gpbLate;}),"Chờ GPB > "+GPB_LIM+" ngày",1],["bc",n(function(o){return o.x.alert;}),"Biến chứng / theo dõi đặc biệt",1],
-    ["dk",n(function(o){return o.x.dk48;}),"Dự kiến ra viện 48 giờ tới",0],["tk14",n(function(o){return o.x.tk;}),"Hẹn tái khám 14 ngày tới",0],["hc",n(function(o){return o.x.hcLack;}),"Có GPB – chưa hội chẩn sau GPB",1]];
+    ["dk",n(function(o){return o.x.dk48;}),"Dự kiến ra viện 48 giờ tới",0],["hc",n(function(o){return o.x.hcLack;}),"Có GPB – chưa hội chẩn sau GPB",1]];
   $("smK").innerHTML=k.map(function(a){ return '<div class="smk'+(a[3]&&a[1]?' al':'')+(ST===a[0]?' on':'')+'" data-k="'+a[0]+'"><b>'+a[1]+'</b><span>'+a[2]+'</span></div>'; }).join("");
-  $("smK").querySelectorAll("[data-k]").forEach(function(d){ d.onclick=function(){ var v=d.dataset.k; ST=(ST===v?"":v); LIM=300; draw(); }; });
+  $("smK").querySelectorAll("[data-k]").forEach(function(d){ d.onclick=function(){ var v=d.dataset.k; ST=(ST===v?"nam":v); LIM=300; draw(); }; });
 }
 function chips(){
-  var h='<span class="wt-c'+(!ST?' on':'')+'" data-all="1">Tất cả</span>';
-  [["nam","Đang nằm viện"],["gpb","Chờ GPB quá hạn"],["bc","Biến chứng / theo dõi"],["hc","Chưa hội chẩn sau GPB"],["rv","Đã ra viện / chuyển khoa"],["tk","Hẹn tái khám"]].forEach(function(s){ h+='<span class="wt-c'+(ST===s[0]?' on':'')+'" data-s="'+s[0]+'">'+s[1]+'</span>'; });
+  var h='';
+  [["nam","Đang nằm viện"],["gpb","Chờ GPB quá hạn"],["bc","Biến chứng / theo dõi"],["hc","Chưa hội chẩn sau GPB"],["rv","Đã ra viện / chuyển khoa (tra cứu)"]].forEach(function(s){ h+='<span class="wt-c'+(ST===s[0]?' on':'')+'" data-s="'+s[0]+'">'+s[1]+'</span>'; });
   var F0=$("smF"); F0.innerHTML=h;
   F0.querySelectorAll("[data-all]").forEach(function(b){ b.onclick=function(){ ST=""; draw(); }; });
-  F0.querySelectorAll("[data-s]").forEach(function(b){ b.onclick=function(){ ST=(ST===b.dataset.s?"":b.dataset.s); draw(); }; });
+  F0.querySelectorAll("[data-s]").forEach(function(b){ b.onclick=function(){ ST=(ST===b.dataset.s?"nam":b.dataset.s); draw(); }; });
 }
 function draw(){
   if(!$("smB")) return;
@@ -2913,7 +2915,7 @@ function draw(){
   RL.forEach(function(q,i){ RN[q.id]={i:i,q:q}; });
   if(grp){ vis.forEach(function(o,i){ var g=rmOf(o.r,o.x); o.g=g; o.gi=g?RN[g].i:(o.x.out?1e6:1e5); o.ix=i; }); vis.sort(function(a,b){ return a.gi-b.gi||a.ix-b.ix; }); }
   var shown=vis.slice(0,LIM);
-  $("smCount").textContent=vis.length+" ca"; $("smSub").textContent="nội trú"+(vis.length!==L.length?" (trong "+L.length+")":"");
+  $("smCount").textContent=vis.length+" ca"; $("smSub").textContent=ST==="rv"?"đã ra viện / chuyển khoa":(ST==="nam"&&!String(QS||"").trim()?"đang nằm viện":"nội trú");
   var H=$("smH"), msg="";
   if(!INFO.has) msg="Chưa chọn file Sau mổ. Mở “File dữ liệu” (góc trên bên phải) → Nội trú → “Tạo file mới” hoặc “Chọn file”.";
   else if(INFO.lost) msg="Không tìm thấy file Sau mổ (đã đổi tên, di chuyển, xóa hoặc đang đồng bộ). Mở “File dữ liệu” → Nội trú → “Đổi file”.";
@@ -6015,7 +6017,7 @@ window.v6Mark=function(p){
 window.v6Chips=function(cnt,on,chip){
   if(HS.state!=="ok") return "";
   var h='<span class="wt-sep"></span>';
-  if(me().role==="bs") h+=chip("s:v6none","Chưa giao",on("v6none"),cnt(function(p){return p.v6none;}))+chip("s:v6sub","Chờ tôi xem",on("v6sub"),cnt(function(p){return p.v6sub;}));
+  if(me().role==="bs") h+=chip("s:v6sub","Chờ tôi xem",on("v6sub"),cnt(function(p){return p.v6sub;}));
   else h+=chip("s:v6mine","Của tôi",on("v6mine"),cnt(function(p){return p.v6mine;}))+chip("s:v6ret","Cần bổ sung",on("v6ret"),cnt(function(p){return p.v6ret;}));
   return h;
 };
