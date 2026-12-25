@@ -1272,7 +1272,7 @@ document.querySelectorAll(".nav[data-p]").forEach(b=>b.onclick=()=>go(b.dataset.
 /* Trình duyệt có lúc tự điền tên đăng nhập đã lưu vào ô tìm kiếm -> lọc mất bệnh nhân. Ô tìm kiếm bị điền khi người dùng không đứng trong ô thì xóa ngay. */
 function thNoFill(){
   function chk(e){ var t=e.target; if(!t||t.tagName!=="INPUT"||!/^(smQ|wtQ|wrQ|rpQ|smPkQ|mgPq|npkPkQ|f_search|dirQ|dQ|lsQ|spotIn)$/.test(t.id)||document.activeElement===t||!t.value) return;
-    var af=false; try{ af=t.matches(":-webkit-autofill"); }catch(x){} if(e.isTrusted||af) t.value=""; }
+    var af=false; try{ af=t.matches(":-webkit-autofill"); }catch(x){} if((e.type==="input"&&e.isTrusted)||af){ t.value=""; try{ t.dispatchEvent(new Event("input",{bubbles:true})); }catch(x){} } }   /* chỉ xóa khi trình duyệt TỰ ĐIỀN (input lúc không đứng trong ô); sự kiện "change" khi rời ô sau khi gõ tìm thì giữ nguyên */
   document.addEventListener("input",chk,true); document.addEventListener("change",chk,true);
 }
 thNoFill();
