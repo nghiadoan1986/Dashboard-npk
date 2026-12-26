@@ -6004,10 +6004,41 @@ window.v6AsgCount=function(u){ return HS.rows.filter(function(o){ return o["Lo�
 window.v6Asg=function(p){
   if(HS.state!=="ok"||!String(p.id||"").trim()) return "";
   var o=asgOf(p.id,dotOfG(p.gk));
-  if(!o) return (me().role==="bs"&&(p.live||p.wait))?'<span class="wt-mu">chưa giao</span>':"";
+  if(!o) return (me().role==="bs"&&(p.live||p.wait))?'<button type="button" class="qa6b" data-id="'+E(p.id)+'" data-g="'+E(p.gk||"")+'" data-n="'+E(p.n||"")+'" title="Bấm để giao ca cho nội trú" style="padding:2px 8px;border-radius:999px;border:1px dashed var(--line,#b7c4bd);background:none;color:var(--mu,#667);font:inherit;font-size:12px;cursor:pointer">chưa giao ▾</button>':"";
   var pr=clProg(p,dotOfG(p.gk));
   return '<span class="rl nt">'+E(o["Nội trú"])+'</span> '+stPill(o)+(pr.total?' <span class="wt-mu" title="Checklist work-up: đã làm + không áp dụng / tổng">☑ '+(pr.n+pr.na)+'/'+pr.total+'</span>':'');
 };
+/* ---- tab Bệnh nhân: bấm "chưa giao ▾" -> chọn nội trú, giao ngay (không cần mở EMR) ---- */
+function qaClose(){ var m=document.getElementById("qa6m"); if(m) m.remove(); document.removeEventListener("mousedown",qaOut,true); }
+function qaOut(e){ var m=document.getElementById("qa6m"); if(m&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest(".qa6b"))) qaClose(); }
+async function qaGive(b,A){
+  var m=me(); if(m.role!=="bs") return;
+  var id=String(b.dataset.id||"").trim(), gk=b.dataset.g||"", n=b.dataset.n||"", dot=dotOfG(gk);
+  if(!id||!A) return;
+  b.disabled=true; b.textContent="đang giao…";
+  var rec=blank({"Mã":"pc-"+nid(id)+"-"+String(dot||"").replace(/\W/g,""),"Mã BN":id,"Họ tên":n,"Đợt":String(dot||""),"Loại":"Phân công",
+    "Nội dung":"","Vai trò":m.rn,"Tác giả":m.name,"Thời gian":nowIso(),"Nội trú":A.name,"TK nội trú":A.u,"Trạng thái":"Đang theo dõi","Kết quả KT":"","Thời gian nộp":""});
+  var r=await save(rec);
+  if(r&&r.err){ b.disabled=false; b.textContent="chưa giao ▾"; try{ alert(r.err); }catch(e){} return; }
+  await load(true); if(window.wtShow&&document.getElementById("p_bn").classList.contains("on")) window.wtShow();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(".qa6b"); if(!b) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  if(document.getElementById("qa6m")){ qaClose(); return; }
+  var R=(window.acctList&&window.acctList())||[];
+  var mm=document.createElement("div"); mm.id="qa6m";
+  mm.style.cssText="position:fixed;z-index:9999;min-width:190px;max-height:300px;overflow:auto;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--line,#cfd8d3);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px";
+  mm.innerHTML='<div class="wt-mu" style="padding:6px 10px;font-size:12px">Giao cho nội trú:</div>'+(R.length?R.map(function(a,i){ return '<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:7px">'+E(a.name)+'</button>'; }).join(""):'<div class="wt-mu" style="padding:8px 10px">Chưa có tài khoản nội trú (thêm ở Quản lý tài khoản).</div>');
+  document.body.appendChild(mm);
+  var r=b.getBoundingClientRect(), h=mm.offsetHeight, w=mm.offsetWidth;
+  mm.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+"px"; mm.style.top=(r.bottom+h+6>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+"px";
+  mm.querySelectorAll("button[data-i]").forEach(function(x){ x.onmouseenter=function(){ x.style.background="var(--alt,#eef6f1)"; }; x.onmouseleave=function(){ x.style.background="none"; };
+    x.onclick=function(ev){ ev.stopPropagation(); var A=R[+x.dataset.i]; qaClose(); qaGive(b,A); }; });
+  setTimeout(function(){ document.addEventListener("mousedown",qaOut,true); },0);
+},true);
+document.addEventListener("dblclick",function(e){ if(e.target.closest&&e.target.closest(".qa6b,#qa6m")){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } },true);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.getElementById("qa6m")) qaClose(); });
 window.v6Mark=function(p){
   p.v6mine=p.v6none=p.v6sub=p.v6ret=false; if(HS.state!=="ok"||!String(p.id||"").trim()) return;
   var o=asgOf(p.id,dotOfG(p.gk));
