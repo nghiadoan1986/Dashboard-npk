@@ -3359,7 +3359,7 @@ function logout(){
   try{ window.dispatchEvent(new Event("v6logout")); }catch(e){}
   viewAuto();
 }
-var CSS_NT="html.role-nt .qc:has(#q3),html.role-nt .qc:has(#q4),html.role-nt #btnDel,html.role-nt #btnClearAll,html.role-nt .thm-delall,html.role-nt #btnReload{display:none!important}";
+var CSS_NT="html.role-nt #btnDel,html.role-nt #btnClearAll,html.role-nt .thm-delall,html.role-nt #btnReload{display:none!important}";
 function applyRole(){
   var nt=!!SESS&&SESS.role==="nt", bs=!!SESS&&SESS.role==="bs";
   document.documentElement.classList.toggle("role-nt",nt); document.documentElement.classList.toggle("role-bs",bs); document.documentElement.classList.toggle("role-none",!SESS);
@@ -3471,7 +3471,7 @@ st.textContent="#acLogin{position:fixed;inset:0;z-index:99990;background:linear-
 +".ac-ok{color:#17794a;font-weight:700}.ac-off{color:#9a9a9a;font-weight:700}.sec2{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;margin:14px 0 4px}"
 +"#acMenu{position:fixed;z-index:9999;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:180px}#acMenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:7px;font:600 13px 'Segoe UI',system-ui,Arial,sans-serif;color:var(--tx);cursor:pointer}#acMenu button:hover{background:var(--alt)}"
 +"#acChip{display:none;gap:4px;align-items:center}"
-+"html.role-nt .nav[data-p=nc],html.role-nt .nav[data-p=ck],html.role-nt #navQN,html.role-nt #bLockQN,html.role-nt #bSet,html.role-nt #wtSkip{display:none!important}";
++"html.role-nt .qc:has(#q3),html.role-nt .qc:has(#q4),html.role-nt .nav[data-p=nc],html.role-nt .nav[data-p=ck],html.role-nt #navQN,html.role-nt #bLockQN,html.role-nt #bSet,html.role-nt #wtSkip{display:none!important}";
 document.head.appendChild(st);
 
 /* áp dụng vai trò khi các khung tab nạp xong (không cần vòng lặp kiểm tra liên tục) */
