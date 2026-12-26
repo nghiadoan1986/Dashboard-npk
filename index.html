@@ -2380,8 +2380,8 @@ function todo(){
   ["A","B","C"].forEach(function(ph){ var n=td[ph]||0; it.push([rmb(ph),'Phòng '+ph+': '+n+' ca nhập hôm nay',n?'Xem danh sách':'','today:'+ph]); });
   if(td["?"]) it.push(['🛏','Chưa xếp phòng: '+td["?"]+' ca nhập hôm nay','Xem danh sách','today:?']);
   it=it.concat([
-          ['📅','Hội chẩn hôm nay: '+(isNaN(hcN)?'–':hcN)+' ca','Mở tab Hội chẩn','go:hc'],
-          ['💊','Phiếu công khai đang mở: '+(isNaN(ckN)?'–':ckN),'Mở tab Công khai','go:ck']]);
+          ['📅','Hội chẩn hôm nay: '+(isNaN(hcN)?'–':hcN)+' ca','Mở tab Hội chẩn','go:hc']].concat(document.documentElement.classList.contains("role-nt")?[]:[
+          ['💊','Phiếu công khai đang mở: '+(isNaN(ckN)?'–':ckN),'Mở tab Công khai','go:ck']]));
   try{ if(window.smTodo) it=it.concat(window.smTodo()); }catch(e){}
   var html=it.map(function(x){ return '<li><span class="tdy-i">'+x[0]+'</span><span class="tdy-t">'+(/^</.test(x[1])?x[1]:esc(x[1]))+'</span>'+(x[2]?'<button type="button" class="btn" data-t="'+x[3]+'">'+esc(x[2])+'</button>':'')+'</li>'; }).join("");
   if(html===_tdySig) return;
@@ -3359,7 +3359,7 @@ function logout(){
   try{ window.dispatchEvent(new Event("v6logout")); }catch(e){}
   viewAuto();
 }
-var CSS_NT="html.role-nt #btnDel,html.role-nt #btnClearAll,html.role-nt .thm-delall,html.role-nt #btnReload{display:none!important}";
+var CSS_NT="html.role-nt .qc:has(#q3),html.role-nt .qc:has(#q4),html.role-nt #btnDel,html.role-nt #btnClearAll,html.role-nt .thm-delall,html.role-nt #btnReload{display:none!important}";
 function applyRole(){
   var nt=!!SESS&&SESS.role==="nt", bs=!!SESS&&SESS.role==="bs";
   document.documentElement.classList.toggle("role-nt",nt); document.documentElement.classList.toggle("role-bs",bs); document.documentElement.classList.toggle("role-none",!SESS);
