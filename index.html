@@ -6183,6 +6183,7 @@ function iaOpen(u){
   o.onclick=function(e){ if(e.target===o) return iaClose(); var tr=e.target.closest&&e.target.closest("tr.ia6r"); if(tr&&e.detail===2){ var gk=tr.dataset.gk; if(!gk) return alert("Bệnh nhân này không còn trong danh sách hiện tại."); iaClose(); window.v6Emr(gk); } };
   o.querySelector("#ia6x").onclick=iaClose; o.focus();
 }
+document.addEventListener("click",function(e){ var m6=e.target.closest&&e.target.closest("#asg6 li.me6"); if(m6){ e.preventDefault(); e.stopImmediatePropagation(); iaOpen(m6.dataset.u); } },true);   /* học viên: bấm thẻ ở Tổng quan -> danh sách ca được giao */
 document.addEventListener("click",function(e){ var li=e.target.closest&&e.target.closest("#asg6 li.in6"); if(li&&e.detail===2){ e.preventDefault(); e.stopImmediatePropagation(); iaOpen(li.dataset.u); } },true);
 
 /* ---- thẻ ở Tổng quan: BS = Cần kiểm tra + tải theo nội trú; nội trú = Việc của tôi ---- */
@@ -6204,7 +6205,7 @@ function drawAsg(){
     head="🎓 Ca tôi đang theo dõi";
     var mine=A.filter(function(o){ return o["TK nội trú"]===meU()&&o["Trạng thái"]!=="Đạt"; });
     var done=A.filter(function(o){ return o["TK nội trú"]===meU()&&o["Trạng thái"]==="Đạt"; });
-    L.push('<li style="cursor:default;border:0">Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca'+(done.length?' · đã đạt <b>'+done.length+'</b> ca':'')+'. <span class="wt-mu">(chi tiết: tab Bệnh nhân, chip “Của tôi” — gồm cả ca đã đạt)</span></li>');
+    L.push('<li class="me6" data-u="'+E(meU())+'" title="Bấm để xem danh sách ca được giao" style="cursor:pointer;border:0">Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca'+(done.length?' · đã đạt <b>'+done.length+'</b> ca':'')+'. <span class="wt-mu">👉 Bấm để xem danh sách ca được giao</span></li>');
   }
   c.hidden=!L.length; if(!L.length){ _asgSig=""; return; }
   var html=L.join(""), sig=head+"§"+html;
