@@ -300,7 +300,7 @@ body.dimmed .side,body.dimmed .foot,body.dimmed .top{filter:blur(6px) brightness
 .wt-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.wt-h b{font-size:15px}.wt-mu{color:var(--mu);font-size:12.5px}
 .wt-q{border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:13px "Segoe UI",system-ui,Arial,sans-serif;min-width:240px;background:var(--card);color:var(--tx)}
 .smrm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.smrm:empty{display:none}.smrl{font-size:13px;margin-right:2px}.smrm .btn{padding:4px 10px;font-size:12.5px}.smrt{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--alt)}.smrt .sp{flex:1}.smrg td{background:var(--alt)!important;font-weight:700;padding:7px 10px!important}.smrp{display:flex;gap:9px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}.smrp input{margin-top:3px;width:17px;height:17px;flex:none}.smrs{margin:6px 0;font-size:13.5px}.smrs select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;max-width:100%}
-.wt-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wt-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.wt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}.wt-rl{min-width:78px;font-size:12px;font-weight:700;color:var(--mu)}
 .wt-c{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;padding:3px 11px;font:600 12.5px "Segoe UI",system-ui,Arial,sans-serif;cursor:pointer}.wt-c.on{background:#e2f3ea;border-color:var(--br);color:#12503a}
 html[data-theme=dark] .wt-c.on{background:#1f4a35;color:#e3ede8}
 .wt-tw{overflow-x:auto}.wt-t{border-collapse:collapse;width:100%;font-size:13.5px}
@@ -600,7 +600,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div class="card wt-l"><div class="wt-h"><b id="wtCount">–</b><span class="wt-mu" id="wtSub">bệnh nhân</span><span class="sp"></span><input data-lpignore="true" data-form-type="other" id="wtQ" class="wt-q" type="search" placeholder="Tìm trong tab: mã BN, họ tên, chẩn đoán…" autocomplete="off"><button class="btn p" id="bnNew" type="button" title="Mở form nhận bệnh mới">＋ Nhận bệnh mới</button></div>
 <div class="wt-f" id="wtF"></div>
 <div class="wt-mu" id="wtH" hidden style="margin-bottom:8px">Chưa đọc được file lưu trữ nào (Nhận bệnh mới hoặc Hội chẩn) nên chỉ hiện các ca trong danh sách đang mở. Bấm nút “File dữ liệu” ở thanh trên để mở và cấp quyền.</div>
-<div class="wt-tw"><table class="wt-t"><thead><tr><th></th><th>Mã BN</th><th>Họ tên</th><th>Phòng</th><th>Chẩn đoán</th><th>Tình trạng</th><th>Đợt</th><th>Nội trú phụ trách</th><th></th></tr></thead><tbody id="wtB"></tbody></table></div>
+<div class="wt-tw"><table class="wt-t"><thead><tr><th></th><th>Mã BN</th><th>Họ tên</th><th>Phòng</th><th>Chẩn đoán</th><th>Tình trạng</th><th>Đợt</th><th id="wtThHv" style="cursor:pointer" title="Bấm để sắp xếp theo học viên được giao (bấm lại để đảo chiều / bỏ sắp xếp)">Học viên phụ trách</th><th></th></tr></thead><tbody id="wtB"></tbody></table></div>
 <div class="wt-empty" id="wtE" hidden></div></div>
 </div>
 <div class="wt-bar" id="wtBar" hidden><b id="wtSelN">0 ca</b><span>→ Đẩy vào danh sách hội chẩn ngày</span><input type="date" id="wtDate"><span class="sp"></span><span id="wtMsg" class="wt-msg"></span><button class="btn" id="wtClr" type="button">Bỏ chọn</button><button class="btn" id="wtSkip" type="button" title="Xóa các ca đã chọn khỏi Nhận bệnh mới (xuất viện / chuyển viện trước khi hội chẩn)">Bỏ khỏi danh sách chờ</button><button class="btn p" id="wtGo" type="button">Đẩy vào hội chẩn</button></div>
@@ -2415,12 +2415,16 @@ function match(p){
   if(window.__bnNoId&&(String(p.id||"").trim()||!(p.wait||p.live))) return false;
   if(window.__bnToday){ if(!p.tdPh.length) return false; if(window.__bnToday!=="all"&&p.tdPh.indexOf(window.__bnToday)<0) return false; }
   if(window.__bnLong){ var dL=p.wait?days(p.wait):null; if(dL==null||dL<=14) return false; }
-  if(ST.length&&!ST.some(function(k){ return k==="done"?p.fin:!!p[k]; })) return false;
+  var stA=ST.filter(function(k){ return grpOf(k)==="st"; }), stB=ST.filter(function(k){ return grpOf(k)==="v6"; });
+  if(stA.length&&!stA.some(function(k){ return k==="done"?p.fin:!!p[k]; })) return false;
+  if(stB.length&&!stB.some(function(k){ return !!p[k]; })) return false;
   if(RM.length&&RM.indexOf(p.phong)<0) return false;
   var tk=snorm(Q).split(/\s+/).filter(Boolean); if(!tk.length) return true;
   var ft=snorm((p.n||"")+" "+(p.id||"")+" "+(p.y||"")+" "+(p.cd||"")+" phong "+(p.phong||"")+" "+((p.ref&&p.ref.nb&&p.ref.nb.nhap)||""));
   return seqHit(ft,tk);
 }
+function grpOf(k){ return /^(wait|booked|done|op)$/.test(k)?"st":"v6"; }
+function chRow(lab,h){ return h?'<div class="wt-row"><span class="wt-rl">'+lab+'</span>'+h+'</div>':''; }
 function chip(id,lab,on,cnt){ return '<button type="button" class="wt-c'+(on?' on':'')+'" data-f="'+id+'">'+esc(lab)+' · '+cnt+'</button>'; }
 function TODAY(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function stagePill(p){
@@ -2437,9 +2441,9 @@ function perOk(p,k){ if(k==="0") return true; var D=86400000, TD=TODAY();
   return !!(p.wait||p.booked||p.live||(p.t!=null&&p.t>=TD-(+k)*D)); }
 var _ih=null,_ihT=0; function inHosp(){ if(_ih&&Date.now()-_ihT<3000) return _ih; _ih=Object.create(null); _ihT=Date.now(); try{ ((window.smData&&window.smData())||[]).forEach(function(it){ if(it&&it.x&&!it.x.out&&it.r){ var k=String(it.r.masobn||"").replace(/\D/g,""); if(k) _ih[k]=1; } }); }catch(e){} return _ih; }
 function inPer(p){ return perOk(p,PER); }
-function perChips(srch){ if(srch) return '<span class="wt-mu" style="align-self:center;margin-right:6px">🔎 Đang tìm trong tất cả '+PATS.length+' ca</span><span class="wt-sep"></span>';
-  var L=[["act","Đang theo dõi"],["30","30 ngày"],["90","3 tháng"],["0","Tất cả thời gian"]];
-  return L.map(function(x){ return chip("p:"+x[0],(x[0]==="act"?"📌 ":"")+x[1],PER===x[0],x[0]==="0"?PATS.length:PATS.filter(function(p){ return perOk(p,x[0]); }).length); }).join("")+'<span class="wt-sep"></span>'; }
+function perChips(srch){ if(srch) return '<span class="wt-mu" style="align-self:center;margin-right:6px">🔎 Đang tìm trong tất cả '+PATS.length+' ca</span>';
+  var L=[["0","Tất cả"],["act","Đang theo dõi"],["30","30 ngày"],["90","3 tháng"]];
+  return L.map(function(x){ return chip("p:"+x[0],(x[0]==="act"?"📌 ":"")+x[1],PER===x[0],x[0]==="0"?PATS.length:PATS.filter(function(p){ return perOk(p,x[0]); }).length); }).join(""); }
 function paintTable(force){
   if(window.v6Mark) PATS.forEach(window.v6Mark);
   var srch=!!(String(Q||"").trim()||window.__bnNoId||window.__bnToday||window.__bnLong), BASE=srch?PATS:PATS.filter(inPer);
@@ -2454,14 +2458,20 @@ function paintTable(force){
   }
   var cnt=function(f){ return BASE.filter(f).length; };
   var on=function(k){ return ST.indexOf(k)>=0; }, ro=function(k){ return RM.indexOf(k)>=0; };
-  var fHtml=perChips(srch)+chip("s:all","Tất cả",!ST.length&&!RM.length,BASE.length)
-    +chip("r:A","Phòng A",ro("A"),cntA)+chip("r:B","Phòng B",ro("B"),cntB)+chip("r:C","Phòng C",ro("C"),cntC)
-    +'<span class="wt-sep"></span>'
+  var noSt=function(g){ return !ST.some(function(k){ return grpOf(k)===g; }); };
+  var v6h=window.v6Chips?window.v6Chips(cnt,on,chip):"";
+  var fHtml=chRow("Thời gian",perChips(srch))
+    +chRow("Phòng",chip("r:all","Tất cả",!RM.length,BASE.length)+chip("r:A","Phòng A",ro("A"),cntA)+chip("r:B","Phòng B",ro("B"),cntB)+chip("r:C","Phòng C",ro("C"),cntC))
+    +chRow("Giai đoạn",chip("g:st","Tất cả",noSt("st"),BASE.length)
     +chip("s:wait","⏳ Chờ hội chẩn",on("wait"),cntW)
     +chip("s:booked","Đã hẹn hội chẩn",on("booked"),cntBk)
     +chip("s:done","Đã hội chẩn",on("done"),cntD)
-    +chip("s:op","🩺 Đã mổ",on("op"),cntOp)+(window.v6Chips?window.v6Chips(cnt,on,chip):"");
-  var vis=BASE.filter(match), shown=vis.slice(0,LIM);
+    +chip("s:op","🩺 Đã mổ",on("op"),cntOp))
+    +(v6h?chRow("Phân công",chip("g:v6","Tất cả",noSt("v6"),BASE.length)+v6h):"");
+  var vis=BASE.filter(match), SH=window.__bnSortH||0;
+  if(SH){ vis=vis.map(function(p,i){ return [p,i]; }).sort(function(a,b){ var x=a[0].v6by||"", y=b[0].v6by||""; if(!x!==!y) return x?-1:1; var c=x.localeCompare(y,"vi")*SH; return c||a[1]-b[1]; }).map(function(z){ return z[0]; }); }
+  var thv=$("wtThHv"); if(thv){ thv.textContent="Học viên phụ trách"+(SH>0?" ↑ A→Z":SH<0?" ↓ Z→A":""); if(!thv._b){ thv._b=1; thv.onclick=function(){ var v=window.__bnSortH||0; window.__bnSortH=v===0?1:(v===1?-1:0); paintTable(true); }; } }
+  var shown=vis.slice(0,LIM);
   var bHtml=shown.map(function(p){
     var noId=!String(p.id||"").trim(), o=groupEps(p.gk).length, wk=p.wait&&p.wait.key, nc=window.v6Cnt?window.v6Cnt(p.id):0;
     return '<tr class="wr'+(p.gk===CURG?' cur':'')+'" data-g="'+esc(p.gk)+'">'
@@ -2480,21 +2490,21 @@ function paintTable(force){
   var sig=fHtml+"§"+bHtml+"§"+ae+"§"+(nArc>0||nHx>0)+"§"+vis.length+"§"+PATS.length;
   if(!force&&sig===_drawSig){ bar(); todo(); return; }
   _drawSig=sig;
-  $("wtF").title="Giữ Ctrl (Cmd) và bấm để chọn nhiều chip cùng lúc";
+  $("wtF").title="Mỗi hàng chọn 1 mục; các hàng kết hợp với nhau (bấm lại để bỏ chọn)";
   $("wtF").innerHTML=fHtml;
   $("wtCount").textContent=vis.length+(vis.length!==PATS.length?" / "+PATS.length:"")+" bệnh nhân";
   $("wtSub").textContent=(ST.length===1&&ST[0]==="wait")?"đã xếp phòng, chưa có ngày hội chẩn":"gồm danh sách đang mở, lưu trữ và các đợt hội chẩn";
   $("wtB").innerHTML=bHtml;
   var wh=$("wtH"); if(ae){ wh.textContent=ae; wh.hidden=false; wh.style.color="#c01525"; } else { wh.style.color=""; wh.hidden=(nArc>0||nHx>0); }
   var E=$("wtE"); E.hidden=vis.length>0;
-  E.textContent=PATS.length?(BASE.length<PATS.length?"Không có bệnh nhân nào khớp trong khoảng đang xem. Bấm “Tất cả thời gian” hoặc gõ tên / mã BN để tìm cả ca cũ.":"Không có bệnh nhân nào khớp bộ lọc hoặc từ khóa."):"Chưa có bệnh nhân nào. Hãy mở file ở nút “📂 File dữ liệu” (danh sách bệnh mới, hội chẩn, file lưu trữ).";
+  E.textContent=PATS.length?(BASE.length<PATS.length?"Không có bệnh nhân nào khớp trong khoảng đang xem. Bấm “Tất cả” ở hàng Thời gian hoặc gõ tên / mã BN để tìm cả ca cũ.":"Không có bệnh nhân nào khớp bộ lọc hoặc từ khóa."):"Chưa có bệnh nhân nào. Hãy mở file ở nút “📂 File dữ liệu” (danh sách bệnh mới, hội chẩn, file lưu trữ).";
   $("wtB").querySelectorAll("tr.wr").forEach(function(tr){ tr.onclick=function(e){ if(e.target.classList.contains("wt-ck")||e.target.closest(".wt-x")) return; CURG=tr.dataset.g; var prev=$("wtB").querySelector("tr.cur"); if(prev&&prev!==tr) prev.classList.remove("cur"); tr.classList.add("cur"); }; });
   $("wtB").querySelectorAll(".wt-emr").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); if(window.v6Emr) window.v6Emr(b.dataset.g); }; });
   $("wtB").querySelectorAll(".wt-pr").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); quickPrint(b.dataset.g); }; });
   $("wtB").querySelectorAll(".wt-ck").forEach(function(cb){ cb.onchange=function(){ if(cb.checked) SELK[cb.dataset.k]=1; else delete SELK[cb.dataset.k]; bar(); }; });
   $("wtB").querySelectorAll(".wt-sk").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); skAsk([b.dataset.k]); }; });
   var mo=$("wtMore"); if(mo) mo.onclick=function(){ LIM+=300; paintTable(true); };
-  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; var multi=e.ctrlKey||e.metaKey; if(f[0]==="p"){ PER=f[1]; try{ localStorage.setItem("npk_bn_per",PER); }catch(x){} } else if(f[1]==="all"){ ST=[]; RM=[]; } else { var arr=(f[0]==="s")?ST:RM, i=arr.indexOf(f[1]), n; if(multi){ n=arr.slice(); if(i>=0) n.splice(i,1); else n.push(f[1]); } else n=(i>=0&&arr.length===1)?[]:[f[1]]; if(f[0]==="s") ST=n; else RM=n; } paintTable(true); }; });
+  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; if(f[0]==="p"){ PER=f[1]; try{ localStorage.setItem("npk_bn_per",PER); }catch(x){} } else if(f[0]==="g"){ ST=ST.filter(function(k){ return grpOf(k)!==f[1]; }); } else if(f[0]==="r"){ RM=(f[1]==="all"||RM.indexOf(f[1])>=0)?[]:[f[1]]; } else if(f[0]==="s"){ var was=ST.indexOf(f[1])>=0, g=grpOf(f[1]); ST=ST.filter(function(k){ return grpOf(k)!==g; }); if(!was) ST.push(f[1]); } paintTable(true); }; });
   bar(); try{ $("bbn").textContent=ROWS.length; }catch(e){} todo();
 }
 function draw(force){
@@ -6046,16 +6056,21 @@ document.addEventListener("click",function(e){
 document.addEventListener("dblclick",function(e){ if(e.target.closest&&e.target.closest(".qa6b,#qa6m")){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } },true);
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.getElementById("qa6m")) qaClose(); });
 window.v6Mark=function(p){
-  p.v6mine=p.v6none=p.v6sub=p.v6ret=false; if(HS.state!=="ok"||!String(p.id||"").trim()) return;
+  p.v6mine=p.v6none=p.v6sub=p.v6ret=p.v6act=p.v6need=p.v6ok=false; p.v6by=""; if(HS.state!=="ok"||!String(p.id||"").trim()) return;
   var o=asgOf(p.id,dotOfG(p.gk));
   if(!o){ p.v6none=!!(p.live||p.wait); return; }
   var mine=o["TK nội trú"]===meU();   /* ca đã Đạt vẫn thuộc "Của tôi": nội trú xem lại quá trình và theo dõi tiếp sau mổ */
   p.v6mine=mine; p.v6sub=o["Trạng thái"]==="Đã nộp"; p.v6ret=mine&&o["Trạng thái"]==="Đang theo dõi"&&o["Kết quả KT"]==="Cần bổ sung";
+  var st=o["Trạng thái"]||"Đang theo dõi"; p.v6by=String(o["Nội trú"]||""); p.v6ok=st==="Đạt"; p.v6act=st==="Đang theo dõi"; p.v6need=p.v6act&&o["Kết quả KT"]==="Cần bổ sung";
 };
 window.v6Chips=function(cnt,on,chip){
   if(HS.state!=="ok") return "";
-  var h='<span class="wt-sep"></span>';
-  if(me().role==="bs") h+=chip("s:v6sub","Chờ tôi xem",on("v6sub"),cnt(function(p){return p.v6sub;}));
+  var h='';
+  if(me().role==="bs") h+=chip("s:v6none","Chưa giao",on("v6none"),cnt(function(p){return p.v6none;}))
+    +chip("s:v6act","Đang theo dõi",on("v6act"),cnt(function(p){return p.v6act;}))
+    +chip("s:v6sub","Chờ tôi xem",on("v6sub"),cnt(function(p){return p.v6sub;}))
+    +chip("s:v6need","Cần bổ sung",on("v6need"),cnt(function(p){return p.v6need;}))
+    +chip("s:v6ok","✓ Đạt",on("v6ok"),cnt(function(p){return p.v6ok;}));
   else h+=chip("s:v6mine","Của tôi",on("v6mine"),cnt(function(p){return p.v6mine;}))+chip("s:v6ret","Cần bổ sung",on("v6ret"),cnt(function(p){return p.v6ret;}));
   return h;
 };
@@ -6128,7 +6143,7 @@ function asgPanel(cur,dot){
   if(HS.state!=="ok"||!String(cur.id||"").trim()) return "";
   var o=asgOf(cur.id,dot), m=me(), bs=m.role==="bs", mine=!!o&&o["TK nội trú"]===meU(), st=o?(o["Trạng thái"]||"Đang theo dõi"):"", R=(window.acctList&&window.acctList())||[];
   var h='<div class="nt6w" id="asg6p"><div class="nt6t"><b>🎓 Phân công &amp; hướng dẫn</b><span class="wt-mu">(đợt nhập khoa '+E(dot||"—")+')</span><span class="sp"></span><span id="as6m" class="wt-mu"></span></div>';
-  if(o){ h+='<div style="margin-top:6px">Nội trú phụ trách: <span class="rl nt">'+E(o["Nội trú"])+'</span> '+stPill(o)+' <span class="wt-mu">giao bởi '+E(o["Tác giả"])+' · '+E(showT(o["Thời gian"]))+(o["Thời gian nộp"]&&st==="Đã nộp"?' · nộp '+E(showT(o["Thời gian nộp"])):'')+'</span></div>'
+  if(o){ h+='<div style="margin-top:6px">Học viên phụ trách: <span class="rl nt">'+E(o["Nội trú"])+'</span> '+stPill(o)+' <span class="wt-mu">giao bởi '+E(o["Tác giả"])+' · '+E(showT(o["Thời gian"]))+(o["Thời gian nộp"]&&st==="Đã nộp"?' · nộp '+E(showT(o["Thời gian nộp"])):'')+'</span></div>'
       +(o["Nội dung"]?'<div class="nt6b" style="margin-top:4px;color:#c0262d;font-weight:600"><b>Yêu cầu của BS:</b> '+E(o["Nội dung"]).replace(/\n/g,"<br>")+'</div>':''); }
   else h+='<div class="wt-mu" style="margin-top:6px">Chưa giao nội trú cho đợt này.</div>';
   if(bs){
