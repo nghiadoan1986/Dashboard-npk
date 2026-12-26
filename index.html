@@ -5990,7 +5990,7 @@ window.v6BbApprove=async function(bb,on){
 function noteHtml(o){
   var bs=roleOf(o)==="bs";
   return '<div class="nt6" data-id="'+E(o["Mã"])+'"><div class="nt6h"><span class="rl '+(bs?'bs':'nt')+'">'+E(o["Vai trò"])+'</span><b>'+E(o["Tác giả"])+'</b><span class="wt-mu">'+E(showT(o["Thời gian"]))+'</span><span class="sp"></span>'
-    +(canEdit(o)?'<button type="button" class="btn" data-a="rm" title="Xóa ghi chú">✕</button>':'')+'</div><div class="nt6b"'+(/^\[Nhận xét: Cần bổ sung\]/.test(o["Nội dung"]||"")?' style="color:#c0262d;font-weight:600"':'')+'>'+E(o["Nội dung"]).replace(/\n/g,"<br>")+'</div></div>';
+    +(canEdit(o)?'<button type="button" class="btn" data-a="rm" title="Xóa ghi chú">✕</button>':'')+'</div><div class="nt6b"'+((bs||/^\[Nhận xét: Cần bổ sung\]/.test(o["Nội dung"]||""))?' style="color:#c0262d;font-weight:600"':'')+'>'+E(o["Nội dung"]).replace(/\n/g,"<br>")+'</div></div>';
 }
 window.v6Refresh=async function(){ await load(); drawAsg(); if(window.wtShow&&document.getElementById("p_bn").classList.contains("on")) window.wtShow(); };
 
@@ -6209,8 +6209,8 @@ function drawAsg(){
     var nw=mine.filter(function(o){ if(o["Trạng thái"]!=="Đang theo dõi"||o["Kết quả KT"]) return false; var t=Date.parse(String(o["Thời gian"]||"").replace(" ","T")); return t&&now-t<3*864e5; });
     if(ret.length) L.push('<li class="ret6 me6" data-u="'+E(meU())+'" title="Bấm để xem danh sách ca">⚠️ '+ret.length+' ca BS. chính yêu cầu BỔ SUNG — bấm để xem</li>');
     if(nw.length) L.push('<li class="ret6 me6" data-u="'+E(meU())+'" title="Bấm để xem danh sách ca">🆕 '+nw.length+' ca MỚI được giao (3 ngày qua) — bấm để xem</li>');
-    hot=ret.length>0||nw.length>0;
-    L.push('<li class="me6" data-u="'+E(meU())+'" title="Bấm để xem danh sách ca được giao" style="cursor:pointer;border:0">Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca'+(done.length?' · đã đạt <b>'+done.length+'</b> ca':'')+'. <span class="wt-mu">👉 Bấm để xem danh sách ca được giao</span></li>');
+    hot=ret.length>0||nw.length>0||mine.length>0;
+    L.push('<li class="me6'+(mine.length?' ret6':'')+'" data-u="'+E(meU())+'" title="Bấm để xem danh sách ca được giao" style="cursor:pointer;border:0">🎓 Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca'+(done.length?' · đã đạt <b>'+done.length+'</b> ca':'')+'. <span class="wt-mu">👉 Bấm để xem danh sách ca được giao</span></li>');
   }
   c.hidden=!L.length; c.classList.toggle("hot",hot&&!!L.length); if(!L.length){ _asgSig=""; return; }
   var html=L.join(""), sig=head+"§"+html;
@@ -7900,7 +7900,7 @@ function wrToday(){ var d=new Date(), f=function(n){ return ("0"+n).slice(-2); }
 function wrDays(notes){ var M={}, L=[]; (notes||[]).forEach(function(n){ var d=String(n["Thời gian"]||"").slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(d)) d=""; if(!M[d]){ M[d]={d:d,L:[]}; L.push(M[d]); } M[d].L.push(n); }); return L.sort(function(a,b){ return a.d<b.d?1:-1; }); }
 function wrDayT(d){ if(!d) return "Không rõ ngày"; var a=d.split("-"); return a[2]+"/"+a[1]+(a[0]!==wrToday().slice(0,4)?"/"+a[0]:""); }
 function wrHp(it,d){ var x=it.sm&&it.sm.x; if(!d||!x||x.mo==null) return ""; var a=d.split("-"), t=new Date(+a[0],+a[1]-1,+a[2]).getTime(), n=Math.round((t-x.mo)/864e5); return n<0||(x.out&&t>x.out)?"":(n?"Hậu phẫu ngày "+n:"Ngày mổ"); }
-function wrDayHtml(L){ return L.map(function(n){ var tm=String(n["Thời gian"]||"").slice(11,16); return '<div class="nt6"><div class="nt6h"><b>'+(tm?tm+" · ":"")+E(n["Tác giả"])+'</b><span class="wt-mu">'+E(n["Vai trò"]!==n["Tác giả"]?n["Vai trò"]:"")+'</span></div><div class="nt6b">'+soapHtml(n["Nội dung"])+'</div></div>'; }).join(""); }
+function wrDayHtml(L){ return L.map(function(n){ var tm=String(n["Thời gian"]||"").slice(11,16); return '<div class="nt6"><div class="nt6h"><b>'+(tm?tm+" · ":"")+E(n["Tác giả"])+'</b><span class="wt-mu">'+E(n["Vai trò"]!==n["Tác giả"]?n["Vai trò"]:"")+'</span></div><div class="nt6b"'+(n["Vai trò"]==="BS. chính"?' style="color:#c0262d;font-weight:600"':'')+'>'+soapHtml(n["Nội dung"])+'</div></div>'; }).join(""); }
 function soapPart(s,k){ var on=false, o=[]; if(!/^(S|O|A|P): /.test(String(s||""))) return ""; String(s).split("\n").forEach(function(l){ var m=l.match(/^(S|O|A|P|Ghi chú): ?(.*)$/); if(m){ on=m[1]===k; if(on) o.push(m[2]); } else if(on) o.push(l); }); return o.join("\n").trim(); }
 /* phần P của lần khám gần nhất TRƯỚC hôm nay */
 function wrPrevP(days){ var td=wrToday(); for(var i=0;i<days.length;i++){ if(!days[i].d||days[i].d>=td) continue; for(var j=0;j<days[i].L.length;j++){ var p=soapPart(days[i].L[j]["Nội dung"],"P"); if(p) return {d:days[i].d,p:p}; } } return null; }
