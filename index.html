@@ -2433,7 +2433,7 @@ function stagePill(p){
 /* Thu gọn tab Bệnh nhân: mặc định chỉ hiện ca đang theo dõi; gõ tìm thì tìm cả ca cũ */
 var PER=(function(){ try{ var v=localStorage.getItem("npk_bn_per"); if(v==="act"||v==="30"||v==="90"||v==="0") return v; }catch(e){} return "act"; })();
 function perOk(p,k){ if(k==="0") return true; var D=86400000, TD=TODAY();
-  if(k==="act") return !!(p.wait||p.booked||p.live||p.v6sub||p.v6ret||(p.t!=null&&p.t>=TD-30*D)||(p.op&&!!inHosp()[String(p.id||"").replace(/\D/g,"")]));
+  if(k==="act") return !!(p.wait||p.booked||p.live||p.v6sub||p.v6ret||p.v6mine||(p.t!=null&&p.t>=TD-30*D)||(p.op&&!!inHosp()[String(p.id||"").replace(/\D/g,"")]));
   return !!(p.wait||p.booked||p.live||(p.t!=null&&p.t>=TD-(+k)*D)); }
 var _ih=null,_ihT=0; function inHosp(){ if(_ih&&Date.now()-_ihT<3000) return _ih; _ih=Object.create(null); _ihT=Date.now(); try{ ((window.smData&&window.smData())||[]).forEach(function(it){ if(it&&it.x&&!it.x.out&&it.r){ var k=String(it.r.masobn||"").replace(/\D/g,""); if(k) _ih[k]=1; } }); }catch(e){} return _ih; }
 function inPer(p){ return perOk(p,PER); }
@@ -6012,7 +6012,7 @@ window.v6Mark=function(p){
   p.v6mine=p.v6none=p.v6sub=p.v6ret=false; if(HS.state!=="ok"||!String(p.id||"").trim()) return;
   var o=asgOf(p.id,dotOfG(p.gk));
   if(!o){ p.v6none=!!(p.live||p.wait); return; }
-  var mine=o["TK nội trú"]===meU()&&o["Trạng thái"]!=="Đạt";
+  var mine=o["TK nội trú"]===meU();   /* ca đã Đạt vẫn thuộc "Của tôi": nội trú xem lại quá trình và theo dõi tiếp sau mổ */
   p.v6mine=mine; p.v6sub=o["Trạng thái"]==="Đã nộp"; p.v6ret=mine&&o["Trạng thái"]==="Đang theo dõi"&&o["Kết quả KT"]==="Cần bổ sung";
 };
 window.v6Chips=function(cnt,on,chip){
@@ -6166,7 +6166,8 @@ function drawAsg(){
   } else {
     head="🎓 Ca tôi đang theo dõi";
     var mine=A.filter(function(o){ return o["TK nội trú"]===meU()&&o["Trạng thái"]!=="Đạt"; });
-    L.push('<li style="cursor:default;border:0">Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca. <span class="wt-mu">(chi tiết: tab Bệnh nhân, chip “Của tôi”)</span></li>');
+    var done=A.filter(function(o){ return o["TK nội trú"]===meU()&&o["Trạng thái"]==="Đạt"; });
+    L.push('<li style="cursor:default;border:0">Bạn đang theo dõi <b style="font-size:16px">'+mine.length+'</b> ca'+(done.length?' · đã đạt <b>'+done.length+'</b> ca':'')+'. <span class="wt-mu">(chi tiết: tab Bệnh nhân, chip “Của tôi” — gồm cả ca đã đạt)</span></li>');
   }
   c.hidden=!L.length; if(!L.length){ _asgSig=""; return; }
   var html=L.join(""), sig=head+"§"+html;
