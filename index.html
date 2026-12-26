@@ -3228,7 +3228,7 @@ window.acctList=function(){ return MEM.filter(function(a){ return a.role==="nt"&
 window.acctAll=function(){ return MEM.filter(function(a){ return a.on!==false; }).map(function(a){ return {u:a.u,name:a.name,role:a.role==="bs"?"bs":"nt",lv:lvOf(a)}; }); };
 window.acctRoleName=function(r){ if(r) return RN[r]||""; if(!SESS) return ""; return SESS.role==="bs"?RN.bs:(RN[SESS.lv]||RN.nt); };
 window.ROLE_CAN_NEWFILE=function(){ return !SESS||SESS.role==="bs"; };
-var BLOCK_NT={nc:1,qn:1};
+var BLOCK_NT={nc:1,qn:1,ck:1};   /* học viên: không vào Nghiên cứu, Phiếu công khai thuốc */
 
 /* ---------- mật mã ---------- */
 function b64(u){ var s=""; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); }
@@ -3471,7 +3471,7 @@ st.textContent="#acLogin{position:fixed;inset:0;z-index:99990;background:linear-
 +".ac-ok{color:#17794a;font-weight:700}.ac-off{color:#9a9a9a;font-weight:700}.sec2{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;margin:14px 0 4px}"
 +"#acMenu{position:fixed;z-index:9999;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:180px}#acMenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:7px;font:600 13px 'Segoe UI',system-ui,Arial,sans-serif;color:var(--tx);cursor:pointer}#acMenu button:hover{background:var(--alt)}"
 +"#acChip{display:none;gap:4px;align-items:center}"
-+"html.role-nt .nav[data-p=nc],html.role-nt #navQN,html.role-nt #bLockQN,html.role-nt #bSet,html.role-nt #wtSkip{display:none!important}";
++"html.role-nt .nav[data-p=nc],html.role-nt .nav[data-p=ck],html.role-nt #navQN,html.role-nt #bLockQN,html.role-nt #bSet,html.role-nt #wtSkip{display:none!important}";
 document.head.appendChild(st);
 
 /* áp dụng vai trò khi các khung tab nạp xong (không cần vòng lặp kiểm tra liên tục) */
