@@ -3214,7 +3214,8 @@ init();
    - Đây là phân quyền trên GIAO DIỆN; quyền thật = quyền ghi file HTML trên OneDrive. */
 (function(){
 "use strict";
-var ITER=150000, RN={bs:"BS. chính",nt:"Nội trú"};
+var ITER=150000, RN={bs:"BS. chính",nt:"Nội trú",ck1:"BSCKI",ck2:"BSCKII",ch:"Cao học"};   /* học viên: quyền như nội trú (role "nt"), loại học viên ở trường lv */
+var LV=["nt","ck1","ck2","ch"]; function lvOf(a){ return !a?"":(a.role==="bs"?"bs":(LV.indexOf(a.lv)>0?a.lv:"nt")); }
 var NOLOGIN=/*@NOLOGIN@*/false;   /* chỉ true ở bản kiểm thử tự động (make.py --nologin) */
 var ACC_EMBED="W3sidSI6Im5naGlhZHQiLCJuYW1lIjoixJBvw6BuIFRy4buNbmcgTmdoxKlhIiwicm9sZSI6ImJzIiwic2FsdCI6Ik9VZTJhT3gwc3RLaFBRUlZ4NW0xdmc9PSIsImhhc2giOiIrcm1RcGRiT3loZUNYU3QyU3dudDVNckEyTHFNeGxSdXFCWXpyYkk3eDA0PSIsIm9uIjp0cnVlLCJieSI6IsSQb8OgbiBUcuG7jW5nIE5naMSpYSIsImRheSI6IjEwLzEyLzIwMjYifSx7InUiOiJic250IiwibmFtZSI6ImJzbnQiLCJyb2xlIjoibnQiLCJzYWx0IjoidDBLOWFoNUk3b29Va2wxeUpJSXd3UT09IiwiaGFzaCI6IjlHY0FubVVQMSt3VVM1bk5XcG82OG1vbzRIYmxyRHVoSlphVnY1TFpKRDg9Iiwib24iOnRydWUsImJ5IjoixJBvw6BuIFRy4buNbmcgTmdoxKlhIiwiZGF5IjoiMjYvMTIvMjAyNiJ9XQ==";/*acc*/
 var SESS=null, TK={state:"ok",rows:[]}, BUSY=false, MEM=[];
@@ -3223,9 +3224,9 @@ window.isBS=function(){ return !!SESS&&SESS.role==="bs"; };
 window.acctName=function(){ return SESS?SESS.name:""; };
 window.acctRole=function(){ return SESS?SESS.role:""; };
 window.acctUser=function(){ return SESS?SESS.u:""; };
-window.acctList=function(){ return MEM.filter(function(a){ return a.role==="nt"&&a.on!==false; }).map(function(a){ return {u:a.u,name:a.name}; }); };
-window.acctAll=function(){ return MEM.filter(function(a){ return a.on!==false; }).map(function(a){ return {u:a.u,name:a.name,role:a.role==="bs"?"bs":"nt"}; }); };
-window.acctRoleName=function(r){ return RN[r||(SESS&&SESS.role)]||""; };
+window.acctList=function(){ return MEM.filter(function(a){ return a.role==="nt"&&a.on!==false; }).map(function(a){ return {u:a.u,name:a.name,lv:lvOf(a),rn:RN[lvOf(a)]}; }); };
+window.acctAll=function(){ return MEM.filter(function(a){ return a.on!==false; }).map(function(a){ return {u:a.u,name:a.name,role:a.role==="bs"?"bs":"nt",lv:lvOf(a)}; }); };
+window.acctRoleName=function(r){ if(r) return RN[r]||""; if(!SESS) return ""; return SESS.role==="bs"?RN.bs:(RN[SESS.lv]||RN.nt); };
 window.ROLE_CAN_NEWFILE=function(){ return !SESS||SESS.role==="bs"; };
 var BLOCK_NT={nc:1,qn:1};
 
@@ -3247,7 +3248,7 @@ function okU(u){ return /^[a-z0-9._-]{3,30}$/.test(u); }
 function enc64(a){ return btoa(unescape(encodeURIComponent(JSON.stringify(a)))); }
 function dec64(t){ try{ if(!t) return []; var a=JSON.parse(decodeURIComponent(escape(atob(t)))); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 MEM=dec64(ACC_EMBED).filter(function(a){ return a&&a.u&&a.hash; });
-function memCopy(){ return MEM.map(function(a){ return {u:a.u,name:a.name,role:a.role==="bs"?"bs":"nt",salt:a.salt,hash:a.hash,on:a.on!==false,by:a.by||"",day:a.day||""}; }); }
+function memCopy(){ return MEM.map(function(a){ return {u:a.u,name:a.name,role:a.role==="bs"?"bs":"nt",lv:a.role==="bs"?"":(LV.indexOf(a.lv)>0?a.lv:""),salt:a.salt,hash:a.hash,on:a.on!==false,by:a.by||"",day:a.day||""}; }); }
 async function readTK(){ TK={state:"ok",rows:memCopy()}; return TK; }
 /* ghi lại chính file HTML */
 function idbOp(mode,fn){ return new Promise(function(res,rej){ try{ var q=indexedDB.open("v6acc",1); q.onupgradeneeded=function(){ q.result.createObjectStore("h"); }; q.onerror=function(){ rej(q.error); }; q.onsuccess=function(){ var tx,r; try{ tx=q.result.transaction("h",mode); r=fn(tx.objectStore("h")); }catch(e){ try{ q.result.close(); }catch(x){} rej(e); return; } tx.oncomplete=function(){ res(r&&r.result); }; tx.onerror=function(){ rej(tx.error); }; }; }catch(e){ rej(e); } }); }
@@ -3284,7 +3285,7 @@ async function commit(next){   /* next = danh sách tài khoản mới; chỉ đ
   var r=await persist(next); if(r.ok) MEM=next; else if(r.forget){ try{ await idbOp("readwrite",function(st){ return st.delete("html"); }); }catch(e){} } return r;
 }
 async function saveAcc(a){
-  var L=memCopy(), i=L.findIndex(function(x){ return x.u===a.u; }), n={u:a.u,name:a.name,role:a.role,salt:a.salt,hash:a.hash,on:a.on,by:a.by||"",day:a.day||""};
+  var L=memCopy(), i=L.findIndex(function(x){ return x.u===a.u; }), n={u:a.u,name:a.name,role:a.role,lv:a.role==="bs"?"":(LV.indexOf(a.lv)>0?a.lv:""),salt:a.salt,hash:a.hash,on:a.on,by:a.by||"",day:a.day||""};
   if(i>=0) L[i]=n; else L.push(n); return await commit(L);
 }
 async function removeAcc(u){ return await commit(memCopy().filter(function(x){ return x.u!==u; })); }
@@ -3338,7 +3339,7 @@ function viewLogin(){
 
 /* ---------- vào phiên, áp dụng vai trò ---------- */
 function start(a){
-  SESS={u:a.u,name:a.name,role:a.role};
+  SESS={u:a.u,name:a.name,role:a.role,lv:a.lv||""};
   try{ sessionStorage.setItem("v6sess",JSON.stringify({u:a.u})); }catch(e){}
   var o=document.getElementById("acLogin"); if(o) o.remove();
   applyRole(); chip();
@@ -3415,7 +3416,7 @@ function acPw(){
 function acMgr(){
   if(!isBS()) return;
   var o=modal("acMgrM",'<div class="wt-box" style="max-width:760px"><div class="wt-bh"><b style="flex:1">Quản lý tài khoản</b><button class="btn" id="mgX">Đóng</button></div><div style="padding:6px 16px 16px"><div id="mgB"></div>'
-    +'<div class="sec2">Thêm tài khoản</div><div class="ac-g"><label class="ac-l">Họ tên<input id="mgN" autocomplete="off" placeholder="NT. Nguyễn Văn B"></label><label class="ac-l">Tên đăng nhập<input id="mgU" autocomplete="off"></label><label class="ac-l">Vai trò<select id="acMgR"><option value="nt">Nội trú</option><option value="bs">BS. chính</option></select></label></div>'
+    +'<div class="sec2">Thêm tài khoản</div><div class="ac-g"><label class="ac-l">Họ tên<input id="mgN" autocomplete="off" placeholder="NT. Nguyễn Văn B"></label><label class="ac-l">Tên đăng nhập<input id="mgU" autocomplete="off"></label><label class="ac-l">Vai trò<select id="acMgR"><option value="nt">Nội trú</option><option value="ck1">BSCKI</option><option value="ck2">BSCKII</option><option value="ch">Cao học</option><option value="bs">BS. chính</option></select></label></div>'
     +'<div class="ac-row"><button class="btn p" id="mgAdd" type="button">Tạo tài khoản</button></div><div class="ac-m" id="mgM"></div>'
     +'<div class="ac-s">Mật khẩu tạm hiển thị một lần ngay sau khi tạo hoặc đặt lại — hãy đưa cho người dùng. Ứng dụng chỉ lưu bản băm, không xem lại được mật khẩu.</div></div></div>');
   var body=o.querySelector("#mgB"), M=o.querySelector("#mgM"); o.querySelector("#mgX").onclick=o._close;
@@ -3423,17 +3424,22 @@ function acMgr(){
   function nBS(){ return TK.rows.filter(function(a){ return a.role==="bs"&&a.on; }).length; }
   function draw(){
     var h='<table class="ac-t"><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>';
-    TK.rows.forEach(function(a,i){ h+='<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.u)+'</td><td><span class="ac-rl '+a.role+'">'+RN[a.role]+'</span></td><td>'+(a.on?'<span class="ac-ok">Đang dùng</span>':'<span class="ac-off">Đã tắt</span>')+'</td><td class="ac-ac"><button class="btn s" data-a="rs" data-i="'+i+'">Đặt lại mật khẩu</button><button class="btn s" data-a="tg" data-i="'+i+'">'+(a.on?'Tắt':'Bật')+'</button><button class="btn s" data-a="rl" data-i="'+i+'">Đổi vai trò</button>'+(a.role==="nt"?'<button class="btn s" data-a="del" data-i="'+i+'" title="Xóa hẳn tài khoản nội trú này">Xóa</button>':'')+'</td></tr>'; });
+    TK.rows.forEach(function(a,i){ h+='<tr><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.u)+'</td><td><span class="ac-rl '+a.role+'">'+RN[lvOf(a)]+'</span></td><td>'+(a.on?'<span class="ac-ok">Đang dùng</span>':'<span class="ac-off">Đã tắt</span>')+'</td><td class="ac-ac"><button class="btn s" data-a="rs" data-i="'+i+'">Đặt lại mật khẩu</button><button class="btn s" data-a="tg" data-i="'+i+'">'+(a.on?'Tắt':'Bật')+'</button><select class="btn s" data-s="'+i+'" title="Đổi vai trò / loại học viên" style="padding:4px 6px">'+["nt","ck1","ck2","ch","bs"].map(function(v){ return '<option value="'+v+'"'+(lvOf(a)===v?' selected':'')+'>'+RN[v]+'</option>'; }).join("")+'</select>'+(a.role==="nt"?'<button class="btn s" data-a="del" data-i="'+i+'" title="Xóa hẳn tài khoản nội trú này">Xóa</button>':'')+'</td></tr>'; });
     body.innerHTML=h+'</tbody></table>';
     body.querySelectorAll("[data-a]").forEach(function(b){ b.onclick=function(){ act(b.dataset.a,TK.rows[+b.dataset.i]); }; });
+    body.querySelectorAll("select[data-s]").forEach(function(sl){ sl.onchange=function(){ act("rl",TK.rows[+sl.dataset.s],sl.value); }; });
   }
-  async function act(a,x){
+  async function act(a,x,v){
     if(BUSY) return; BUSY=true;
     try{
       if(a==="rs"){ var pw=tmpPw(); x.salt=newSalt(); x.hash=await hashPw(pw,x.salt); var r=await saveAcc(x); if(r.err) say(r.err,1); else say("Mật khẩu tạm của "+x.name+" ("+x.u+"): "+pw); }
       else if(a==="tg"){ if(x.on&&x.role==="bs"&&nBS()<=1){ say("Không thể tắt BS. chính cuối cùng.",1); BUSY=false; return; } if(x.u===SESS.u&&x.on){ say("Không thể tự tắt tài khoản đang đăng nhập.",1); BUSY=false; return; } x.on=!x.on; var r2=await saveAcc(x); if(r2.err){ x.on=!x.on; say(r2.err,1); } else say("Đã "+(x.on?"bật":"tắt")+" tài khoản "+x.u+"."+((!x.on&&window.v6AsgCount&&window.v6AsgCount(x.u))?" Lưu ý: còn "+window.v6AsgCount(x.u)+" ca đang giao cho người này — nên giao lại.":"")); }
       else if(a==="del"){ if(x.role!=="nt"){ say("Chỉ xóa được tài khoản Nội trú.",1); BUSY=false; return; } var nA=window.v6AsgCount?window.v6AsgCount(x.u):0; if(!confirm("Xóa hẳn tài khoản "+x.name+" ("+x.u+")?\nGhi chú/BBHC đã nhập trước đó vẫn giữ nguyên tên người nhập."+(nA?"\n\nLƯU Ý: nội trú này còn "+nA+" ca đang phụ trách — nên giao lại cho người khác.":""))){ BUSY=false; return; } var rd=await removeAcc(x.u); if(!rd||rd.err) say((rd&&rd.err)||"Không xóa được.",1); else say("Đã xóa tài khoản "+x.u+"."); }
-      else if(a==="rl"){ var nr=x.role==="bs"?"nt":"bs"; if(x.role==="bs"&&nBS()<=1){ say("Không thể hạ vai trò BS. chính cuối cùng.",1); BUSY=false; return; } if(x.u===SESS.u){ say("Không thể tự đổi vai trò của mình.",1); BUSY=false; return; } var old=x.role; x.role=nr; var r3=await saveAcc(x); if(r3.err){ x.role=old; say(r3.err,1); } else say(x.name+" nay là "+RN[nr]+"."); }
+      else if(a==="rl"){ var to=v||(x.role==="bs"?"nt":"bs"), nr=to==="bs"?"bs":"nt";
+        if(to===lvOf(x)){ BUSY=false; return; }
+        if(x.u===SESS.u){ say("Không thể tự đổi vai trò của mình.",1); BUSY=false; draw(); return; }
+        if(x.role==="bs"&&nr!=="bs"&&nBS()<=1){ say("Không thể hạ vai trò BS. chính cuối cùng.",1); BUSY=false; draw(); return; }
+        var old=x.role, oldLv=x.lv; x.role=nr; x.lv=nr==="bs"||to==="nt"?"":to; var r3=await saveAcc(x); if(r3.err){ x.role=old; x.lv=oldLv; say(r3.err,1); } else say(x.name+" nay là "+RN[to]+"."); }
       await readTK(); draw();
     }catch(e){ say("Lỗi: "+(e&&e.message||e),1); }
     BUSY=false;
@@ -3442,7 +3448,7 @@ function acMgr(){
     if(BUSY) return; var n=o.querySelector("#mgN").value.trim(), u=normU(o.querySelector("#mgU").value), rl=o.querySelector("#acMgR").value;
     if(!n) return say("Nhập họ tên.",1); if(!okU(u)) return say("Tên đăng nhập 3–30 ký tự: chữ không dấu, số, . _ -",1); if(TK.rows.some(function(a){ return a.u===u; })) return say("Tên đăng nhập đã tồn tại.",1);
     BUSY=true;
-    try{ var pw=tmpPw(), salt=newSalt(), a={u:u,name:n,role:rl,salt:salt,hash:await hashPw(pw,salt),on:true,by:SESS.name,day:today()}; var r=await saveAcc(a);
+    try{ var pw=tmpPw(), salt=newSalt(), a={u:u,name:n,role:rl==="bs"?"bs":"nt",lv:(rl==="bs"||rl==="nt")?"":rl,salt:salt,hash:await hashPw(pw,salt),on:true,by:SESS.name,day:today()}; var r=await saveAcc(a);
       if(r.err) say(r.err,1); else { say("Đã tạo. Mật khẩu tạm của "+n+" ("+u+"): "+pw); o.querySelector("#mgN").value=""; o.querySelector("#mgU").value=""; await readTK(); draw(); }
     }catch(e){ say("Lỗi: "+(e&&e.message||e),1); }
     BUSY=false;
@@ -6029,7 +6035,7 @@ document.addEventListener("click",function(e){
   var R=(window.acctList&&window.acctList())||[];
   var mm=document.createElement("div"); mm.id="qa6m";
   mm.style.cssText="position:fixed;z-index:9999;min-width:190px;max-height:300px;overflow:auto;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--line,#cfd8d3);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px";
-  mm.innerHTML='<div class="wt-mu" style="padding:6px 10px;font-size:12px">Giao cho nội trú:</div>'+(R.length?R.map(function(a,i){ return '<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:7px">'+E(a.name)+'</button>'; }).join(""):'<div class="wt-mu" style="padding:8px 10px">Chưa có tài khoản nội trú (thêm ở Quản lý tài khoản).</div>');
+  mm.innerHTML='<div class="wt-mu" style="padding:6px 10px;font-size:12px">Giao cho nội trú:</div>'+(R.length?R.map(function(a,i){ return '<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:7px">'+E(a.name)+(a.rn?' <span class="wt-mu" style="font-size:11.5px">· '+E(a.rn)+'</span>':'')+'</button>'; }).join(""):'<div class="wt-mu" style="padding:8px 10px">Chưa có tài khoản nội trú (thêm ở Quản lý tài khoản).</div>');
   document.body.appendChild(mm);
   var r=b.getBoundingClientRect(), h=mm.offsetHeight, w=mm.offsetWidth;
   mm.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+"px"; mm.style.top=(r.bottom+h+6>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+"px";
@@ -6126,7 +6132,7 @@ function asgPanel(cur,dot){
       +(o["Nội dung"]?'<div class="nt6b" style="margin-top:4px"><b>Yêu cầu của BS:</b> '+E(o["Nội dung"]).replace(/\n/g,"<br>")+'</div>':''); }
   else h+='<div class="wt-mu" style="margin-top:6px">Chưa giao nội trú cho đợt này.</div>';
   if(bs){
-    h+='<div class="nt6f"><div class="nt6r"><select id="as6u" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)">'+(R.length?R.map(function(a){ return '<option value="'+E(a.u)+'"'+(o&&o["TK nội trú"]===a.u?' selected':'')+'>'+E(a.name)+'</option>'; }).join(""):'<option value="">(chưa có tài khoản nội trú)</option>')+'</select><span class="wt-mu">phụ trách ca này</span></div>'
+    h+='<div class="nt6f"><div class="nt6r"><select id="as6u" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)">'+(R.length?R.map(function(a){ return '<option value="'+E(a.u)+'"'+(o&&o["TK nội trú"]===a.u?' selected':'')+'>'+E(a.name)+(a.rn?' · '+E(a.rn):'')+'</option>'; }).join(""):'<option value="">(chưa có tài khoản nội trú)</option>')+'</select><span class="wt-mu">phụ trách ca này</span></div>'
       +'<textarea id="as6t" rows="2" maxlength="600" placeholder="Yêu cầu / hướng dẫn cho nội trú (vd: hoàn thiện bệnh án, đọc CT, chuẩn bị BBHC)…">'+E(o?o["Nội dung"]:"")+'</textarea><div class="nt6r"><button type="button" class="btn p" id="as6g"'+(R.length?'':' disabled')+'>'+(o?'Đổi người / cập nhật yêu cầu':'Giao ca')+'</button>'+(o?'<button type="button" class="btn" id="as6x">Bỏ giao</button>':'')+'</div></div>';
     if(o&&st==="Đã nộp") h+='<div class="nt6f" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:6px"><b>Nhận xét của BS. chính</b><div class="nt6r" style="margin-top:6px;gap:4px 14px"><span class="wt-mu">Điểm cần cải thiện (nếu có):</span>'+TAGS.map(function(t,i){ return '<label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="as6k" value="'+i+'"> '+E(t)+'</label>'; }).join("")+'</div><textarea id="as6c" rows="2" maxlength="800" placeholder="Nhận xét (bắt buộc nếu chọn Cần bổ sung)…"></textarea><div class="nt6r"><button type="button" class="btn p" id="as6ok">✓ Đạt</button><button type="button" class="btn" id="as6rt">Cần bổ sung</button></div></div>';
   } else if(mine&&st==="Đang theo dõi"){
