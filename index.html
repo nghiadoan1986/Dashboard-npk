@@ -1926,19 +1926,13 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key==="Escape"){
     closeSearch();
-    document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));
-    document.querySelectorAll(".wt-ov").forEach(o=>o.remove());
+    if(window.__escTop) window.__escTop(); else { document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show")); document.querySelectorAll(".wt-ov").forEach(o=>o.remove()); }
   }
 });
 
 /* Esc gõ khi con trỏ đang nằm trong một tab con (iframe) cũng đóng được cửa sổ phụ của Tổng hợp */
 (function(){
-  function topEsc(){
-    var any=false;
-    document.querySelectorAll(".wt-ov").forEach(function(o){ o.remove(); any=true; });
-    var hp=document.getElementById("hubPop"); if(hp&&!hp.hidden){ hp.hidden=true; any=true; }
-    return any;
-  }
+  function topEsc(){ return window.__escTop?window.__escTop():false; }   /* chỉ đóng lớp trên cùng */
   function hookOne(id){
     var f=document.getElementById(id); if(!f) return;
     var w=null; try{ w=f.contentWindow; }catch(e){}
@@ -1947,7 +1941,7 @@ document.addEventListener("keydown",e=>{
       w.document.addEventListener("keydown",function(e){
         if(isLocked()) return;
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); openSearch(); return; }
-        if(e.key==="Escape"&&topEsc()){ e.stopPropagation(); e.preventDefault(); return; }
+        if(e.key==="Escape"&&!f.classList.contains("wt-front")&&!(w.document.getElementById("hcOldBB"))&&topEsc()){ e.stopPropagation(); e.preventDefault(); return; }
         if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-6]$/.test(e.key)){
           var tg=e.target, tn=(tg&&tg.tagName||"").toLowerCase();
           if(tn!=="input"&&tn!=="textarea"&&tn!=="select"&&!(tg&&tg.isContentEditable)&&!document.querySelector(".wt-ov")&&!document.querySelector(".modal.show")&&!($("msgPop")&&!$("msgPop").hidden)){ go({1:"ov",2:"bn",3:"hc",4:"sm",5:"ck",6:"nc"}[e.key]); }
@@ -8695,4 +8689,31 @@ function menu(btn){ var o=document.getElementById("npkFontPop"); if(o){ o.remove
   draw(); document.body.appendChild(o); }
 function w(){ var b=document.getElementById("bIosFont"); if(!b) return; b.hidden=false; b.onclick=function(e){ e.stopPropagation(); menu(b); }; }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",w); else w();
-})();</script></body></html>
+})();</script><script id="escLayer">/* ESC: đóng TỪNG LỚP một (lớp trên cùng trước) */
+(function(){
+  function vis(el){ try{ return !!el&&el.getClientRects().length>0; }catch(e){ return false; } }
+  function layers(){ var L=[].slice.call(document.querySelectorAll(".wt-ov,.modal.show,#acMenu,#qa6m")).filter(vis); var hp=document.getElementById("hubPop"); if(hp&&!hp.hidden) L.push(hp); return L; }
+  function zOf(el){ var v=parseInt(getComputedStyle(el).zIndex,10); return isNaN(v)?0:v; }
+  function topOf(L){ return L.slice().sort(function(a,b){ var d=zOf(a)-zOf(b); if(d) return d; return (a.compareDocumentPosition(b)&4)?-1:1; }).pop(); }
+  function closeEl(el){
+    if(typeof el._close==="function"){ el._close(); return; }
+    if(el.id==="hubPop"){ el.hidden=true; return; }
+    if(el.classList.contains("modal")){ el.classList.remove("show"); return; }
+    var bs=el.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++){ var tx=(bs[i].textContent||"").replace(/\s+/g," ").trim(); if(/^(✕|×|✕ Đóng|Đóng|‹ ?Quay lại|Hủy|Huỷ)$/i.test(tx)){ bs[i].click(); if(!el.isConnected) return; break; } }
+    if(el.isConnected) el.remove();
+  }
+  window.__escTop=function(){ var L=layers(); if(!L.length) return false; closeEl(topOf(L)); return true; };
+  window.addEventListener("keydown",function(e){
+    if(e.key!=="Escape") return;
+    var f=document.querySelector("iframe.page.wt-front");
+    if(f){ /* tab con đang nổi lên trên (vd. xem BBHC từ EMR): ESC chỉ đóng lớp của tab đó */
+      try{ var d=f.contentDocument, t=(d.activeElement&&d.activeElement!==d.documentElement)?d.activeElement:d.body; t.dispatchEvent(new (f.contentWindow.KeyboardEvent)("keydown",{key:"Escape",bubbles:true,cancelable:true})); }catch(x){}
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
+    if(layers().length<2) return;   /* 1 lớp: để chính cửa sổ đó tự đóng như cũ */
+    e.stopImmediatePropagation(); e.preventDefault(); window.__escTop();
+  },true);
+})();
+</script>
+</body></html>
