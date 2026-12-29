@@ -2257,7 +2257,7 @@ $("setOk").onclick=function(){if(!pend)return;pend.keys.forEach(function(k){try{
 })();</script><script>/* ===== Tab "Bệnh nhân" (v4): MỘT danh sách bệnh nhân gộp Nhận bệnh mới (đang mở + lưu trữ) + Chờ hội chẩn + Bệnh án cũ; lọc theo giai đoạn bằng chip; hồ sơ theo từng đợt ở khung bên phải ===== */
 (function(){
 "use strict";
-var ROWS=[], PATS=[], ALL=null, BYGK={}, SELK={}, CURG="", ST=[], LIM=300, Q="", RM=[], lastArc=0, busy=false, GE={}, HCI=null, HCI_SIG="", _tdySig="", _drawSig="", _qTimer=0;
+var ROWS=[], PATS=[], ALL=null, BYGK={}, SELK={}, CURG="", ST=[], LIM=300, PG=0, PS=50, Q="", RM=[], lastArc=0, busy=false, GE={}, HCI=null, HCI_SIG="", _tdySig="", _drawSig="", _qTimer=0;
 var RCOL={A:"#14896f",B:"#3b6fd4",C:"#c27c1a"};
 var DAY=864e5;
 function hasDate(m){ return !!(m.hc&&m.hc.some(function(x){return dmy(x.ngay)!=null;})); }
@@ -2401,7 +2401,7 @@ function todayPop(ph){
   $("wtTdX").onclick=close;
   ov.querySelectorAll("tr.wr").forEach(function(tr){ tr.onclick=function(){ var k=tr.dataset.k; close(); window.wtOpen(k); }; });
 }
-window.bnFilter=function(t){ Q=""; $("wtQ").value=""; RM=[]; ST=(t==="wait")?["wait"]:[]; LIM=300; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; if(t==="noid") window.__bnNoId=true; if(t==="waitlong"){ ST=["wait"]; window.__bnLong=true; } if(String(t).indexOf("today:")===0) window.__bnToday=t.slice(6); go("bn"); };
+window.bnFilter=function(t){ Q=""; $("wtQ").value=""; RM=[]; ST=(t==="wait")?["wait"]:[]; LIM=300; PG=0; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; if(t==="noid") window.__bnNoId=true; if(t==="waitlong"){ ST=["wait"]; window.__bnLong=true; } if(String(t).indexOf("today:")===0) window.__bnToday=t.slice(6); go("bn"); };
 window.bnReload=function(){ lastArc=0; try{ ago(true); }catch(e){} setTimeout(function(){ try{ draw(); }catch(e){} },900); setTimeout(function(){ try{ draw(); }catch(e){} },2500); };
 function ago(f){ if(Date.now()-lastArc>30000||f){ lastArc=Date.now(); try{ loadArc(false); }catch(e){} try{ ev("hc","window.__hcLoadArc&&window.__hcLoadArc()"); }catch(e){} } }
 function msg(t,bad){ var m=$("wtMsg"); m.textContent=t||""; m.style.color=bad?"#ffb4ab":"#fff"; }
@@ -2465,7 +2465,9 @@ function paintTable(force){
   var vis=BASE.filter(match), SH=window.__bnSortH||0;
   if(SH){ vis=vis.map(function(p,i){ return [p,i]; }).sort(function(a,b){ var x=a[0].v6by||"", y=b[0].v6by||""; if(!x!==!y) return x?-1:1; var c=x.localeCompare(y,"vi")*SH; return c||a[1]-b[1]; }).map(function(z){ return z[0]; }); }
   var thv=$("wtThHv"); if(thv){ thv.textContent="Học viên phụ trách"+(SH>0?" ↑ A→Z":SH<0?" ↓ Z→A":""); if(!thv._b){ thv._b=1; thv.onclick=function(){ var v=window.__bnSortH||0; window.__bnSortH=v===0?1:(v===1?-1:0); paintTable(true); }; } }
-  var shown=vis.slice(0,LIM);
+  if(window.__bnJumpG){ var jx=-1; for(var ji=0;ji<vis.length;ji++){ if(vis[ji].gk===window.__bnJumpG){ jx=ji; break; } } if(jx>=0) PG=Math.floor(jx/PS); window.__bnJumpG=""; }
+  var NP=Math.max(1,Math.ceil(vis.length/PS)); if(PG>=NP) PG=NP-1; if(PG<0) PG=0;
+  var shown=vis.slice(PG*PS,PG*PS+PS);
   var bHtml=shown.map(function(p){
     var noId=!String(p.id||"").trim(), o=groupEps(p.gk).length, wk=p.wait&&p.wait.key, nc=window.v6Cnt?window.v6Cnt(p.id):0;
     return '<tr class="wr'+(p.gk===CURG?' cur':'')+'" data-g="'+esc(p.gk)+'">'
@@ -2478,7 +2480,7 @@ function paintTable(force){
       +'<td><span class="wt-pill g">'+o+' đợt</span>'+(nc>0?' <span class="wt-pill c" title="Số ghi chú — nhấp đúp để xem hồ sơ">'+nc+' ghi chú</span>':'')+'</td>'
       +'<td>'+(window.v6Asg?window.v6Asg(p):'')+'</td>'
       +'<td class="wt-x"><button type="button" class="btn wt-emr" data-g="'+esc(p.gk)+'" title="Mở hồ sơ bệnh nhân (EMR)">🗂</button>'+(p.done?'<button type="button" class="btn wt-pr" data-g="'+esc(p.gk)+'" title="In nhanh biên bản hội chẩn mới nhất của bệnh nhân này">🖨</button>':'')+(wk?'<button type="button" class="btn wt-sk" data-k="'+esc(wk)+'" title="Xóa ca này khỏi Nhận bệnh mới (danh sách đang mở và file lưu trữ) — dùng cho ca xuất viện / chuyển viện trước khi hội chẩn">Bỏ</button>':'')+'</td></tr>';
-  }).join("")+(vis.length>shown.length?'<tr class="wt-more"><td colspan="9"><button type="button" class="btn" id="wtMore">Hiện thêm '+Math.min(300,vis.length-shown.length)+' bệnh nhân (đang hiện '+shown.length+'/'+vis.length+')</button></td></tr>':'');
+  }).join("")+(NP>1?'<tr class="wt-more"><td colspan="9"><button type="button" class="btn" data-pg="-1"'+(PG<=0?' disabled':'')+'>‹ Trang trước</button> <b style="margin:0 10px">Trang '+(PG+1)+' / '+NP+'</b><span class="wt-mu">(bệnh nhân '+(PG*PS+1)+'–'+(PG*PS+shown.length)+' / '+vis.length+')</span> <button type="button" class="btn" data-pg="1"'+(PG>=NP-1?' disabled':'')+'>Trang sau ›</button></td></tr>':'');
   var nArc=0; try{ nArc=ARC.length; }catch(e){} var nHx=0; try{ nHx=Object.keys(HCI||{}).length; }catch(e){}
   var ae=window.__arcErr||"";
   var sig=fHtml+"§"+bHtml+"§"+ae+"§"+(nArc>0||nHx>0)+"§"+vis.length+"§"+PATS.length;
@@ -2497,8 +2499,8 @@ function paintTable(force){
   $("wtB").querySelectorAll(".wt-pr").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); quickPrint(b.dataset.g); }; });
   $("wtB").querySelectorAll(".wt-ck").forEach(function(cb){ cb.onchange=function(){ if(cb.checked) SELK[cb.dataset.k]=1; else delete SELK[cb.dataset.k]; bar(); }; });
   $("wtB").querySelectorAll(".wt-sk").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); skAsk([b.dataset.k]); }; });
-  var mo=$("wtMore"); if(mo) mo.onclick=function(){ LIM+=300; paintTable(true); };
-  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; if(f[0]==="p"){ PER=f[1]; try{ localStorage.setItem("npk_bn_per",PER); }catch(x){} } else if(f[0]==="g"){ ST=ST.filter(function(k){ return grpOf(k)!==f[1]; }); } else if(f[0]==="r"){ RM=(f[1]==="all"||RM.indexOf(f[1])>=0)?[]:[f[1]]; } else if(f[0]==="s"){ var was=ST.indexOf(f[1])>=0, g=grpOf(f[1]); ST=ST.filter(function(k){ return grpOf(k)!==g; }); if(!was) ST.push(f[1]); } paintTable(true); }; });
+  $("wtB").querySelectorAll("[data-pg]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); PG+=(+b.dataset.pg); paintTable(true); bnTop(); }; });
+  $("wtF").querySelectorAll(".wt-c").forEach(function(b){ b.onclick=function(e){ var f=b.dataset.f.split(":"); window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; LIM=300; PG=0; if(f[0]==="p"){ PER=f[1]; try{ localStorage.setItem("npk_bn_per",PER); }catch(x){} } else if(f[0]==="g"){ ST=ST.filter(function(k){ return grpOf(k)!==f[1]; }); } else if(f[0]==="r"){ RM=(f[1]==="all"||RM.indexOf(f[1])>=0)?[]:[f[1]]; } else if(f[0]==="s"){ var was=ST.indexOf(f[1])>=0, g=grpOf(f[1]); ST=ST.filter(function(k){ return grpOf(k)!==g; }); if(!was) ST.push(f[1]); } paintTable(true); }; });
   bar(); try{ $("bbn").textContent=ROWS.length; }catch(e){} todo();
 }
 function draw(force){
@@ -2662,9 +2664,11 @@ window.bnGoto=function(id){ var g=gid(id); CURG=g; ST=[]; RM=[]; Q=""; PER="0"; 
 window.wtShow=function(){
   if(!$("wtDate").value){ var d=""; try{ d=ev("hc","hoiChanNgay")||""; }catch(e){} var m=String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); var t=new Date();
     $("wtDate").value=m?(m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)):(t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)); }
+  if(!window.__bnJumpG) PG=0;
   ago(true); draw(true);
-  var tr=$("wtB").querySelector("tr.cur"); if(tr&&tr.scrollIntoView) tr.scrollIntoView({block:"nearest"});
+  bnTop();   /* vào tab: luôn ở đầu danh sách, trang 1 */
 };
+function bnTop(){ [document.querySelector("#p_bn .wt-l"),document.querySelector("#p_bn .wt-tw"),document.getElementById("p_bn"),document.querySelector("main"),document.scrollingElement].forEach(function(el){ try{ if(el) el.scrollTop=0; }catch(e){} }); }
 window.bnShow=window.wtShow;
 /* mở tab Bệnh nhân và chọn đúng bệnh nhân (theo khóa đợt hoặc nhóm) */
 /* Cửa sổ phụ đang mở: cuộn chuột KHÔNG làm trang nền phía sau cuộn theo (chỉ cuộn trong cửa sổ khi còn chỗ cuộn) */
@@ -2679,8 +2683,8 @@ document.addEventListener("wheel",function(e){
   }
   e.preventDefault();
 },{passive:false});
-window.wtOpen=function(key){ var m=null; try{ m=collect().all.map[key]; }catch(e){} CURG=m?m.gk:key; Q=""; ST=[]; RM=[]; PER="0"; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; $("wtQ").value=""; go("bn"); setTimeout(function(){ ago(true); draw(true); },400); };
-$("wtQ").addEventListener("input",function(){ Q=this.value; LIM=300; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; clearTimeout(_qTimer); _qTimer=setTimeout(function(){ paintTable(true); },120); });
+window.wtOpen=function(key){ var m=null; try{ m=collect().all.map[key]; }catch(e){} CURG=m?m.gk:key; Q=""; ST=[]; RM=[]; PER="0"; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; $("wtQ").value=""; window.__bnJumpG=CURG; go("bn"); setTimeout(function(){ window.__bnJumpG=CURG; ago(true); draw(true); var tr=$("wtB").querySelector("tr.cur"); if(tr&&tr.scrollIntoView) tr.scrollIntoView({block:"nearest"}); },400); };
+$("wtQ").addEventListener("input",function(){ Q=this.value; LIM=300; PG=0; window.__bnNoId=false; window.__bnToday=""; window.__bnLong=false; clearTimeout(_qTimer); _qTimer=setTimeout(function(){ paintTable(true); },120); });
 $("wtGo").onclick=pushSel;
 $("wtSkip").onclick=function(){ skAsk(Object.keys(SELK)); };
 $("wtClr").onclick=function(){ SELK={}; paintTable(true); msg(""); };
