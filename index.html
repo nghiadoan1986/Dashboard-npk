@@ -600,7 +600,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div class="card wt-l"><div class="wt-h"><b id="wtCount">–</b><span class="wt-mu" id="wtSub">bệnh nhân</span><span class="sp"></span><input data-lpignore="true" data-form-type="other" id="wtQ" class="wt-q" type="search" placeholder="Tìm trong tab: mã BN, họ tên, chẩn đoán…" autocomplete="off"><button class="btn p" id="bnNew" type="button" title="Mở form nhận bệnh mới">＋ Nhận bệnh mới</button></div>
 <div class="wt-f" id="wtF"></div>
 <div class="wt-mu" id="wtH" hidden style="margin-bottom:8px">Chưa đọc được file lưu trữ nào (Nhận bệnh mới hoặc Hội chẩn) nên chỉ hiện các ca trong danh sách đang mở. Bấm nút “File dữ liệu” ở thanh trên để mở và cấp quyền.</div>
-<div class="wt-tw"><table class="wt-t"><thead><tr><th></th><th>Mã BN</th><th>Họ tên</th><th>Phòng</th><th>Chẩn đoán</th><th>Tình trạng</th><th>Đợt</th><th id="wtThHv" style="cursor:pointer" title="Bấm để sắp xếp theo học viên được giao (bấm lại để đảo chiều / bỏ sắp xếp)">Học viên phụ trách</th><th></th></tr></thead><tbody id="wtB"></tbody></table></div>
+<div class="wt-tw"><table class="wt-t"><thead><tr><th></th><th style="width:36px;text-align:right">STT</th><th>Mã BN</th><th>Họ tên</th><th>Phòng</th><th>Chẩn đoán</th><th>Tình trạng</th><th>Đợt</th><th id="wtThHv" style="cursor:pointer" title="Bấm để sắp xếp theo học viên được giao (bấm lại để đảo chiều / bỏ sắp xếp)">Học viên phụ trách</th><th></th></tr></thead><tbody id="wtB"></tbody></table></div>
 <div class="wt-empty" id="wtE" hidden></div></div>
 </div>
 <div class="wt-bar" id="wtBar" hidden><b id="wtSelN">0 ca</b><span>→ Đẩy vào danh sách hội chẩn ngày</span><input type="date" id="wtDate"><span class="sp"></span><span id="wtMsg" class="wt-msg"></span><button class="btn" id="wtClr" type="button">Bỏ chọn</button><button class="btn" id="wtSkip" type="button" title="Xóa các ca đã chọn khỏi Nhận bệnh mới (xuất viện / chuyển viện trước khi hội chẩn)">Bỏ khỏi danh sách chờ</button><button class="btn p" id="wtGo" type="button">Đẩy vào hội chẩn</button></div>
@@ -2468,10 +2468,11 @@ function paintTable(force){
   if(window.__bnJumpG){ var jx=-1; for(var ji=0;ji<vis.length;ji++){ if(vis[ji].gk===window.__bnJumpG){ jx=ji; break; } } if(jx>=0) PG=Math.floor(jx/PS); window.__bnJumpG=""; }
   var NP=Math.max(1,Math.ceil(vis.length/PS)); if(PG>=NP) PG=NP-1; if(PG<0) PG=0;
   var shown=vis.slice(PG*PS,PG*PS+PS);
-  var bHtml=shown.map(function(p){
+  var bHtml=shown.map(function(p,six){
     var noId=!String(p.id||"").trim(), o=groupEps(p.gk).length, wk=p.wait&&p.wait.key, nc=window.v6Cnt?window.v6Cnt(p.id):0;
     return '<tr class="wr'+(p.gk===CURG?' cur':'')+'" data-g="'+esc(p.gk)+'">'
       +'<td>'+((wk&&!noId)?'<input type="checkbox" class="wt-ck" data-k="'+esc(wk)+'"'+(SELK[wk]?' checked':'')+'>':'')+'</td>'
+      +'<td class="wt-mu" style="text-align:right;font-weight:700">'+(PG*PS+six+1)+'</td>'
       +'<td>'+(noId?'<span class="wt-pill b" title="Không có mã số BN nên không đẩy được">Thiếu mã BN</span>':esc(p.id))+'</td>'
       +'<td><b>'+esc(p.n)+'</b><div class="wt-mu">'+esc(p.y||"")+'</div></td>'
       +'<td>'+(p.phong?'<span class="wt-ph" style="background:'+(RCOL[p.phong]||"#6b7d77")+'">'+esc(p.phong)+'</span>':'—')+'</td>'
@@ -2480,7 +2481,7 @@ function paintTable(force){
       +'<td><span class="wt-pill g">'+o+' đợt</span>'+(nc>0?' <span class="wt-pill c" title="Số ghi chú — nhấp đúp để xem hồ sơ">'+nc+' ghi chú</span>':'')+'</td>'
       +'<td>'+(window.v6Asg?window.v6Asg(p):'')+'</td>'
       +'<td class="wt-x"><button type="button" class="btn wt-emr" data-g="'+esc(p.gk)+'" title="Mở hồ sơ bệnh nhân (EMR)">🗂</button>'+(p.done?'<button type="button" class="btn wt-pr" data-g="'+esc(p.gk)+'" title="In nhanh biên bản hội chẩn mới nhất của bệnh nhân này">🖨</button>':'')+(wk?'<button type="button" class="btn wt-sk" data-k="'+esc(wk)+'" title="Xóa ca này khỏi Nhận bệnh mới (danh sách đang mở và file lưu trữ) — dùng cho ca xuất viện / chuyển viện trước khi hội chẩn">Bỏ</button>':'')+'</td></tr>';
-  }).join("")+(NP>1?'<tr class="wt-more"><td colspan="9"><button type="button" class="btn" data-pg="-1"'+(PG<=0?' disabled':'')+'>‹ Trang trước</button> <b style="margin:0 10px">Trang '+(PG+1)+' / '+NP+'</b><span class="wt-mu">(bệnh nhân '+(PG*PS+1)+'–'+(PG*PS+shown.length)+' / '+vis.length+')</span> <button type="button" class="btn" data-pg="1"'+(PG>=NP-1?' disabled':'')+'>Trang sau ›</button></td></tr>':'');
+  }).join("")+(NP>1?'<tr class="wt-more"><td colspan="10"><button type="button" class="btn" data-pg="-1"'+(PG<=0?' disabled':'')+'>‹ Trang trước</button> <b style="margin:0 10px">Trang '+(PG+1)+' / '+NP+'</b><span class="wt-mu">(bệnh nhân '+(PG*PS+1)+'–'+(PG*PS+shown.length)+' / '+vis.length+')</span> <button type="button" class="btn" data-pg="1"'+(PG>=NP-1?' disabled':'')+'>Trang sau ›</button></td></tr>':'');
   var nArc=0; try{ nArc=ARC.length; }catch(e){} var nHx=0; try{ nHx=Object.keys(HCI||{}).length; }catch(e){}
   var ae=window.__arcErr||"";
   var sig=fHtml+"§"+bHtml+"§"+ae+"§"+(nArc>0||nHx>0)+"§"+vis.length+"§"+PATS.length;
