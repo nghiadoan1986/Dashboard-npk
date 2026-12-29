@@ -2257,7 +2257,7 @@ $("setOk").onclick=function(){if(!pend)return;pend.keys.forEach(function(k){try{
 })();</script><script>/* ===== Tab "Bệnh nhân" (v4): MỘT danh sách bệnh nhân gộp Nhận bệnh mới (đang mở + lưu trữ) + Chờ hội chẩn + Bệnh án cũ; lọc theo giai đoạn bằng chip; hồ sơ theo từng đợt ở khung bên phải ===== */
 (function(){
 "use strict";
-var ROWS=[], PATS=[], ALL=null, BYGK={}, SELK={}, CURG="", ST=[], LIM=300, PG=0, PS=50, Q="", RM=[], lastArc=0, busy=false, GE={}, HCI=null, HCI_SIG="", _tdySig="", _drawSig="", _qTimer=0;
+var ROWS=[], PATS=[], ALL=null, BYGK={}, SELK={}, CURG="", ST=["wait"], LIM=300, PG=0, PS=50, Q="", RM=[], lastArc=0, busy=false, GE={}, HCI=null, HCI_SIG="", _tdySig="", _drawSig="", _qTimer=0;
 var RCOL={A:"#14896f",B:"#3b6fd4",C:"#c27c1a"};
 var DAY=864e5;
 function hasDate(m){ return !!(m.hc&&m.hc.some(function(x){return dmy(x.ngay)!=null;})); }
@@ -2455,12 +2455,12 @@ function paintTable(force){
   var noSt=function(g){ return !ST.some(function(k){ return grpOf(k)===g; }); };
   var v6h=window.v6Chips?window.v6Chips(cnt,on,chip):"";
   var fHtml=chRow("Thời gian",perChips(srch))
-    +chRow("Phòng",chip("r:all","Tất cả",!RM.length,BASE.length)+chip("r:A","Phòng A",ro("A"),cntA)+chip("r:B","Phòng B",ro("B"),cntB)+chip("r:C","Phòng C",ro("C"),cntC))
     +chRow("Giai đoạn",chip("g:st","Tất cả",noSt("st"),BASE.length)
     +chip("s:wait","⏳ Chờ hội chẩn",on("wait"),cntW)
     +chip("s:booked","Đã hẹn hội chẩn",on("booked"),cntBk)
     +chip("s:done","Đã hội chẩn",on("done"),cntD)
     +chip("s:op","🩺 Đã mổ",on("op"),cntOp))
+    +chRow("Phòng",chip("r:all","Tất cả",!RM.length,BASE.length)+chip("r:A","Phòng A",ro("A"),cntA)+chip("r:B","Phòng B",ro("B"),cntB)+chip("r:C","Phòng C",ro("C"),cntC))
     +(v6h?chRow("Phân công",chip("g:v6","Tất cả",noSt("v6"),BASE.length)+v6h):"");
   var vis=BASE.filter(match), SH=window.__bnSortH||0;
   if(SH){ vis=vis.map(function(p,i){ return [p,i]; }).sort(function(a,b){ var x=a[0].v6by||"", y=b[0].v6by||""; if(!x!==!y) return x?-1:1; var c=x.localeCompare(y,"vi")*SH; return c||a[1]-b[1]; }).map(function(z){ return z[0]; }); }
