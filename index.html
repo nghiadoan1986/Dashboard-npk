@@ -8802,23 +8802,28 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 "use strict";
 var host=document.getElementById("p_ct"); if(!host) return;
 var REF_ASCCP='<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7147428/" target="_blank" rel="noopener">Perkins RB và cs. 2019 ASCCP Risk-Based Management Consensus Guidelines. J Low Genit Tract Dis 2020;24(2):102–131</a>';
+var REF_ASCCP24='<a href="https://www.asccp.org/Assets/80742b9b-2b64-4140-a81c-981eaab5ee26/638467215678330000/enduring-guidelines-extended-genotyping-summary-032224-pdf" target="_blank" rel="noopener">ASCCP 2024: định type HPV mở rộng (Enduring Guidelines)</a>';
+var REF_WHO_TA='<a href="https://www.who.int/publications/i/item/9789241550598" target="_blank" rel="noopener">WHO 2019: đốt nhiệt</a>';
+var REF_ACS='<a href="https://doi.org/10.3322/caac.70041" target="_blank" rel="noopener">Perkins RB và cs. Self-collected vaginal specimens for HPV testing and guidance on screening exit: an update to the ACS cervical cancer screening guideline. CA Cancer J Clin 2026;76:e70041</a>';
+var REF_ACOG='<a href="https://journals.lww.com/greenjournal/fulltext/10.1097/aog.0000000000006257" target="_blank" rel="noopener">ACOG Committee Statement No. 28: Screening for Cervical Cancer. Obstet Gynecol 2026;148(1):e63–e67</a>';
+var REF_HRSA='<a href="https://www.hrsa.gov/womens-guidelines" target="_blank" rel="noopener">HRSA Women’s Preventive Services Guidelines (cập nhật 1/2026)</a>';
 var REF_WHO='<a href="https://www.who.int/publications/i/item/9789240121744" target="_blank" rel="noopener">WHO 2026: HPV DNA genotyping</a> · <a href="https://www.who.int/publications/i/item/9789240030824" target="_blank" rel="noopener">WHO 2021, ấn bản 2</a>';
 var TOOLS=[
- {id:"scr",name:"Xử trí kết quả tầm soát",sub:"PAP / HPV · ASCCP 2019 và WHO",title:"Xử trí kết quả tầm soát ung thư cổ tử cung",modeKey:"smode",modes:[["asccp","Theo ASCCP 2019"],["who","Theo WHO 2021 / 2026"]],calc:function(){return scr();},ref:function(){return S.smode==="who"?REF_WHO:REF_ASCCP;}},
- {id:"cin",name:"Xử trí CIN theo ASCCP 2019",sub:"Theo phác đồ khoa",title:"Xử trí CIN theo ASCCP 2019",modeKey:"mode",modes:[["init","Xử trí ban đầu"],["post","Theo dõi sau điều trị"]],calc:function(){return cin();},ref:function(){return "Theo phác đồ khoa. Tài liệu gốc: "+REF_ASCCP;}}
+ {id:"scr",name:"Xử trí kết quả tầm soát",sub:"PAP / HPV · ASCCP, WHO, ACS, ACOG, HRSA",title:"Xử trí kết quả tầm soát ung thư cổ tử cung",modeKey:"smode",modes:[["asccp","Theo ASCCP 2019 / 2024"],["who","Theo WHO 2021 / 2026"]],calc:function(){return scr();},ref:function(){var U=REF_ACS+"<br>"+REF_ACOG+"<br>"+REF_HRSA, A=REF_ASCCP+"<br>"+REF_ASCCP24; return S.smode==="who"?REF_WHO+"<br>"+A+"<br>"+U:(S.smode==="asccp"&&S.ssit==="rout")?U+"<br>"+A+"<br>"+REF_WHO:A+"<br>"+U+"<br>"+REF_WHO;}},
+ {id:"cin",name:"Xử trí CIN theo ASCCP 2019",sub:"ASCCP 2019 và WHO",title:"Xử trí CIN theo ASCCP 2019",modeKey:"mode",modes:[["init","Xử trí ban đầu"],["post","Theo dõi sau điều trị"]],calc:function(){return cin();},ref:function(){return REF_ASCCP+"<br>"+REF_WHO+" · "+REF_WHO_TA;}}
 ];
 var S={tool:"scr",mode:"init",age:"ge25",hist:"cin2",pap:"lsil",vis:"yes",fert:"no",persist:"no",margin:"neg",hyst:"no",
-  smode:"asccp",sage:"ge25",shpv:"poth",spap:"nilm",shx:"unk",spreg:"no",wpop:"gen",wgt:"g1d",wtri:"na"};
+  smode:"asccp",ssit:"res",sage:"ge25",shpv:"poth",spap:"nilm",shx:"unk",sphpv:"unk",sppap:"unk",spreg:"no",wpop:"gen",wcap:"hi",wgt:"g1d",wtri:"na"};
 try{ var sv=JSON.parse(localStorage.getItem("npk_ct_cin")||"null"); if(sv) for(var k in sv) if(k in S&&k!=="tool") S[k]=sv[k]; }catch(e){}
 try{ var tv=localStorage.getItem("npk_ct_tool"); if(tv&&TOOLS.some(function(t){return t.id===tv;})) S.tool=tv; }catch(e){}
 function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 var LV={"Ưu tiên":"a","Khuyến cáo":"a","Bắt buộc":"b","Chấp nhận":"c","Không khuyến cáo":"d","Không chấp nhận":"d"};
 var LEEP="LEEP hoặc khoét chóp";
 function cin(){
-  var s=S, young=s.age==="lt25", init=s.mode==="init", G=[], recs=[], plan=[], head="", risk="", warn="", line=(young?"Dưới 25 tuổi":"Từ 25 tuổi")+" · ";
+  var s=S, young=s.age==="lt25", init=s.mode==="init", G=[], recs=[], plan=[], head="", risk="", warn="", line=({lt25:"Dưới 25 tuổi",a2529:"25–29 tuổi",ge25:"30–65 tuổi",gt65:"Trên 65 tuổi"}[s.age]||"Từ 25 tuổi")+" · ";
   function g(key,label,opts){ G.push({key:key,label:label,opts:opts}); }
   function R(l,t){ recs.push([l,t]); } function P(w,t){ plan.push([w,t]); }
-  g("age","Tuổi",[["lt25","Dưới 25 tuổi"],["ge25","Từ 25 tuổi"]]);
+  g("age","Tuổi",[["lt25","Dưới 25 tuổi"],["a2529","25–29 tuổi"],["ge25","30–65 tuổi"],["gt65","Trên 65 tuổi"]]);
   if(init){
     g("hist","Kết quả sinh thiết (mô học)",[["cin1","CIN 1"],["cin2","CIN 2"],["cin3","CIN 3"],["hsil","HSIL (chưa rõ CIN 2/3)"]]);
     if(s.hist==="cin1") g("pap","PAP trước sinh thiết",[["nilm","NILM, HPV (+)"],["ascus","ASC-US"],["lsil","LSIL"],["asch","ASC-H"],["hsil","HSIL"]]);
@@ -8847,9 +8852,9 @@ function cin(){
         P("1 năm","Soi CTC và xét nghiệm HPV"); P("2 năm","Nếu năm 1 âm tính: xét nghiệm HPV lại"); P("Mỗi 3 năm","Nếu HPV âm tính 2 năm liền"); P("Bất kỳ lúc nào","HPV (+): soi CTC lại. PAP HSIL ở năm 1 hoặc 2: "+LEEP);
       }else{
         risk="Nguy cơ CIN 3+: 1,4% sau 1 năm, 5,6% sau 5 năm";
-        if(s.vis==="yes"){ head="Theo dõi, HPV sau 1 năm"; R("Ưu tiên","Theo dõi bằng xét nghiệm HPV sau 1 năm"); R("Không khuyến cáo",LEEP); }
-        else { head="Cần hội chẩn"; warn="Phác đồ khoa chỉ nêu trường hợp ASC-H khi soi thấy toàn bộ vùng chuyển tiếp và nạo kênh âm tính. Trường hợp này nằm ngoài phác đồ, cần hội chẩn."; R("Chấp nhận","Hội chẩn khoa để quyết định"); }
-        P("1 năm","Xét nghiệm HPV"); P("2 năm","Nếu âm tính: xét nghiệm HPV lại"); P("Mỗi 3 năm","Nếu HPV tiếp tục âm tính"); P("Bất kỳ lúc nào","PAP HSIL ở năm 1 hoặc 2, hoặc ASC-H còn sau 2 năm: "+LEEP);
+        if(s.vis==="yes"){ head="Theo dõi, HPV sau 1 năm"; R("Ưu tiên","Theo dõi bằng xét nghiệm HPV sau 1 năm"); R("Chấp nhận","Xem lại tế bào học, mô học và hình ảnh soi; xử trí theo chẩn đoán sau khi xem lại"); R("Không khuyến cáo",LEEP); }
+        else { head="Xem lại kết quả, cân nhắc khoét chóp"; R("Không chấp nhận","Theo dõi, vì soi không thấy toàn bộ vùng chuyển tiếp hoặc nạo kênh không âm tính (Hình 10: chỉ theo dõi khi đủ điều kiện)"); R("Khuyến cáo","Xem lại tế bào học, mô học và hình ảnh soi; xử trí theo chẩn đoán sau khi xem lại"); R("Chấp nhận",LEEP+" chẩn đoán"); warn="Hình 10 không ghi riêng nhánh này cho bệnh nhân từ 25 tuổi; với bệnh nhân dưới 25 tuổi, ASCCP khuyến cáo khoét chóp chẩn đoán khi soi không thấy toàn bộ vùng chuyển tiếp."; }
+        if(s.vis==="yes"){ P("1 năm","Xét nghiệm HPV"); P("2 năm","Nếu âm tính: xét nghiệm HPV lại"); P("Mỗi 3 năm","Nếu HPV tiếp tục âm tính"); P("Bất kỳ lúc nào","PAP HSIL ở năm 1 hoặc 2, hoặc ASC-H còn sau 2 năm: "+LEEP); }
       }
     }else if(s.hist==="cin1"){
       if(lowPap){ head="Theo dõi, PAP sau 1 năm"; R("Ưu tiên","Theo dõi bằng PAP sau 1 năm"); P("1 năm","PAP. ASC-H trở lên (ASC-H, HSIL, AGC): soi CTC"); P("2 năm","PAP lại nếu năm 1 từ LSIL trở xuống. ASC-H trở lên: soi CTC"); P("Sau 2 năm","NILM 2 lần liền: tầm soát theo tuổi. ASC-US, LSIL còn tồn tại: soi CTC"); }
@@ -8887,18 +8892,49 @@ function cin(){
   return {G:G,recs:recs,plan:plan,head:head,risk:risk,warn:warn,line:line};
 }
 function scr(){
+  if(S.smode==="rout"){ S.smode="asccp"; S.ssit="rout"; }
   var s=S, G=[], recs=[], plan=[], head="", risk="", warn="", line="";
   function g(key,label,opts){ G.push({key:key,label:label,opts:opts}); }
   function R(l,t){ recs.push([l,t]); } function P(w,t){ plan.push([w,t]); }
-  if(s.smode==="asccp"){
-    g("sage","Tuổi",[["lt25","Dưới 25 tuổi"],["ge25","Từ 25 tuổi"]]);
-    g("shpv","Xét nghiệm HPV",[["neg","Âm tính"],["p16","HPV 16/18 (+)"],["poth","HPV khác (+)"],["pnt","HPV (+), không định type"],["na","Không làm"]]);
+  if(s.smode==="asccp") g("ssit","Tình huống",[["rout","Tầm soát thường quy"],["res","Xử trí kết quả"]]);
+  if(s.smode==="asccp"&&s.ssit==="rout"){
+    g("sage","Tuổi",[["lt25","Dưới 25 tuổi"],["a2529","25–29 tuổi"],["ge25","30–65 tuổi"],["gt65","Trên 65 tuổi"]]);
+    var ag=s.sage; line={lt25:"Dưới 25 tuổi",a2529:"25–29 tuổi",ge25:"30–65 tuổi",gt65:"Trên 65 tuổi"}[ag]+" · nguy cơ trung bình";
+    if(ag==="lt25"){ head="ACS: chưa tầm soát · ACOG, HRSA: PAP mỗi 3 năm từ 21 tuổi";
+      R("Khuyến cáo","ACS: bắt đầu tầm soát từ 25 tuổi");
+      R("Khuyến cáo","ACOG 2026, HRSA: 21–29 tuổi PAP đơn thuần mỗi 3 năm"); }
+    else if(ag==="a2529"){ head="ACS: HPV mỗi 5 năm · ACOG, HRSA: PAP mỗi 3 năm";
+      R("Ưu tiên","ACS: HPV đơn thuần mỗi 5 năm, mẫu cổ tử cung do nhân viên y tế lấy");
+      R("Chấp nhận","ACS 2026: HPV tự lấy mẫu âm đạo (25–65 tuổi); âm tính thì làm lại sau 3 năm");
+      R("Chấp nhận","ACS: không có HPV đơn thuần thì co-test mỗi 5 năm hoặc PAP mỗi 3 năm");
+      R("Khuyến cáo","ACOG 2026, HRSA: 21–29 tuổi PAP đơn thuần mỗi 3 năm"); }
+    else if(ag==="ge25"){ head="HPV đơn thuần mỗi 5 năm (ưu tiên)";
+      R("Ưu tiên","ACS, ACOG 2026, HRSA: HPV đơn thuần mỗi 5 năm, mẫu cổ tử cung do nhân viên y tế lấy");
+      R("Chấp nhận","Co-test (HPV + PAP) mỗi 5 năm. ACOG: khi không có HPV đơn thuần hoặc bệnh nhân chọn sau tư vấn");
+      R("Chấp nhận","HPV tự lấy mẫu mỗi 3 năm: ACS chấp nhận; ACOG cân nhắc khi không có HPV do nhân viên y tế lấy và có hệ thống báo kết quả, theo dõi; HRSA nên đề nghị cho bệnh nhân");
+      R("Chấp nhận","PAP đơn thuần mỗi 3 năm. ACOG: chỉ khi không có HPV đơn thuần và co-test, hoặc bệnh nhân chọn sau tư vấn"); }
+    else { head="Ngừng tầm soát nếu đã tầm soát đủ";
+      R("Khuyến cáo","ACS 2026: ngừng khi HPV đơn thuần (ưu tiên) hoặc co-test âm tính ở tuổi 60 và 65 (2 lần liên tiếp, lần cuối từ 65 tuổi); không có HPV thì PAP âm tính 3 lần liên tiếp cách 3 năm, lần cuối ở tuổi 65. Dùng HPV tự lấy mẫu thì theo khoảng cách 3 năm");
+      R("Khuyến cáo","ACOG 2026: ngừng nếu trong 10 năm trước có PAP âm tính 3 lần liên tiếp (lần gần nhất trong 3 năm) hoặc co-test âm tính 2 lần liên tiếp (lần gần nhất trong 5 năm)");
+      R("Khuyến cáo","Tiếp tục tầm soát (ACS 2026): HIV hoặc suy giảm miễn dịch; HPV (+) hoặc PAP LSIL trở lên trong 10 năm qua; CIN 2, CIN 3, AIS trong 25 năm qua; tiền sử ung thư cổ tử cung. ACOG: chưa tầm soát đủ hoặc nguy cơ cao");
+      R("Chấp nhận","ACS 2026: theo dõi sau bất thường mà tổn thương nặng nhất là CIN 1 hoặc âm tính: ngừng khi từ 65 tuổi và đã có ít nhất 10 năm kết quả bình thường. Sau điều trị CIN 2+: cần ít nhất 25 năm bình thường");
+      R("Chấp nhận","ACS: có thể ngừng ở mọi tuổi nếu kỳ vọng sống hạn chế"); }
+    if(ag!=="lt25") P("HPV tự lấy mẫu dương tính","Hẹn lấy mẫu cổ tử cung để làm PAP hoặc nhuộm kép p16/Ki-67, quyết định có soi CTC không (ACS 2026)");
+    R("Không khuyến cáo","ACS, ACOG: tầm soát thường quy khi có tiền căn cắt tử cung toàn phần (lấy cổ tử cung) vì bệnh lành tính, không có tiền căn ung thư cổ tử cung hoặc tổn thương mức độ cao");
+    P("Kết quả bất thường","Chọn tình huống \"Xử trí kết quả\"");
+    warn="Áp dụng cho người nguy cơ trung bình. Không áp dụng cho người nhiễm HIV, suy giảm miễn dịch, phơi nhiễm DES trong tử cung, tiền sử CIN 2+ hoặc ung thư cổ tử cung. Người nhiễm HIV, suy giảm miễn dịch, phơi nhiễm DES không dùng HPV tự lấy mẫu (ACS 2026). HRSA cập nhật 1/2026.";
+  }else if(s.smode==="asccp"){
+    g("sage","Tuổi",[["lt25","Dưới 25 tuổi"],["a2529","25–29 tuổi"],["ge25","30–65 tuổi"],["gt65","Trên 65 tuổi"]]);
+    g("shpv","Xét nghiệm HPV",[["p16","HPV 16 (+)"],["p18","HPV 18 (+)"],["pnt","HPV (+), không định type"],["pext","HPV (+) 31/33/35/39/45/51/52/58/68"],["poth","HPV (+) khác, 16/18 âm tính"],["plow","HPV (+) 56/59/66"],["neg","Âm tính"],["na","Không làm"]]);
     g("spap","PAP (tế bào học)",[["nilm","NILM"],["ascus","ASC-US"],["lsil","LSIL"],["asch","ASC-H"],["hsil","HSIL"],["agc","AGC / AIS"],["na","Chưa có / không làm"]]);
-    if(s.sage==="ge25") g("shx","Tiền sử tầm soát",[["unk","Không rõ"],["neg5","HPV / co-test âm tính trong 5 năm qua"],["prevpos","Lần trước HPV (+), PAP bình thường"],["under","Không tầm soát trên 5 năm"]]);
+    if(s.sage!=="lt25"){ g("sphpv","Tiền sử: HPV lần tầm soát gần nhất (trong khoảng 5 năm)",[["unk","Không rõ"],["old","Trên 5 năm / chưa từng tầm soát"],["pos","Dương tính"],["neg","Âm tính"]]);
+      if(s.sphpv!=="old") g("sppap","Tiền sử: PAP lần tầm soát gần nhất",[["unk","Không rõ / không làm"],["nilm","Bình thường"],["ascus","ASC-US"],["lsil","LSIL"],["asch","ASC-H"],["hsil","HSIL"],["agc","AGC"]]); }
+    var php=s.sage==="lt25"?"unk":(s.sphpv||"unk"), ppp=php==="old"?"unk":(s.sppap||"unk"), phigh=(ppp==="asch"||ppp==="hsil"||ppp==="agc");
+    s.shx=php==="neg"&&!phigh?"neg5":(php==="pos"&&!phigh?"prevpos":(php==="old"?"under":"unk"));
     g("spreg","Đang mang thai",[["no","Không"],["yes","Có"]]);
-    var young=s.sage==="lt25", hp=s.shpv, pp=s.spap, pos=(hp==="p16"||hp==="poth"||hp==="pnt");
-    var hl={neg:"HPV âm tính",p16:"HPV 16/18 (+)",poth:"HPV khác (+)",pnt:"HPV (+)",na:"Không làm HPV"}[hp], pl={nilm:"PAP NILM",ascus:"PAP ASC-US",lsil:"PAP LSIL",asch:"PAP ASC-H",hsil:"PAP HSIL",agc:"PAP AGC/AIS",na:"Chưa có PAP"}[pp];
-    line=(young?"Dưới 25 tuổi":"Từ 25 tuổi")+" · "+hl+" · "+pl;
+    var young=s.sage==="lt25", hp0=s.shpv, hp=hp0==="p18"?"p16":(hp0==="pext"||hp0==="plow")?"poth":hp0, pp=s.spap, pos=(hp==="p16"||hp==="poth"||hp==="pnt");
+    var hl={neg:"HPV âm tính",p16:"HPV 16 (+)",p18:"HPV 18 (+)",pext:"HPV 31/33/35/39/45/51/52/58/68 (+)",poth:"HPV khác (+), 16/18 âm tính",plow:"HPV 56/59/66 (+)",pnt:"HPV (+)",na:"Không làm HPV"}[hp0], pl={nilm:"PAP NILM",ascus:"PAP ASC-US",lsil:"PAP LSIL",asch:"PAP ASC-H",hsil:"PAP HSIL",agc:"PAP AGC/AIS",na:"Chưa có PAP"}[pp];
+    line=({lt25:"Dưới 25 tuổi",a2529:"25–29 tuổi",ge25:"30–65 tuổi",gt65:"Trên 65 tuổi"}[s.sage]||"Từ 25 tuổi")+" · "+hl+" · "+pl;
     var EXP="Điều trị nhanh: LEEP / khoét chóp chẩn đoán không cần sinh thiết trước";
     var canExp=!young&&s.spreg==="no";
     if(pp==="agc"){ head="Soi CTC + nạo kênh"; R("Khuyến cáo","Soi CTC và nạo kênh cổ tử cung, bất kể kết quả HPV"); R("Khuyến cáo","Sinh thiết nội mạc tử cung nếu từ 35 tuổi hoặc có yếu tố nguy cơ (ra huyết bất thường, béo phì, không phóng noãn mạn)"); R("Không chấp nhận","Theo dõi bằng làm lại PAP"); warn="AGC nghiêng về tân sinh hoặc AIS mà không tìm thấy ung thư khi soi: khoét chóp chẩn đoán (bệnh phẩm nguyên khối, đánh giá được diện cắt)."; }
@@ -8909,13 +8945,16 @@ function scr(){
       else if(pp==="nilm"){ head="Tầm soát thường quy"; R("Khuyến cáo","PAP bình thường: tầm soát theo lịch thường quy"); if(pos) warn="Dưới 25 tuổi không khuyến cáo xét nghiệm HPV để tầm soát; nhiễm HPV ở tuổi này phần lớn tự hết."; }
       else { head="Cần PAP"; R("Khuyến cáo","Dưới 25 tuổi tầm soát bằng PAP (tế bào học)"); }
     }else{
-      if(pp==="na"){
-        if(hp==="neg"){ head="Tầm soát lại sau 5 năm"; R("Khuyến cáo","HPV âm tính: xét nghiệm HPV lại sau 5 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,14%"; }
+      if(hp0==="plow"&&s.shx!=="prevpos"&&(pp==="na"||pp==="nilm"||pp==="ascus"||pp==="lsil")){ head="Làm lại sau 1 năm"; R("Khuyến cáo","Chỉ nhiễm HPV 56/59/66"+(pp==="na"?"":", "+pl)+": xét nghiệm lại sau 1 năm"); P("1 năm","HPV (+) bất kỳ type: soi CTC. Âm tính: tầm soát lại theo lịch"); risk="Nhóm nguy cơ thấp nhất trong các type HPV sinh ung thư (ASCCP 2024)"; }
+      else if(pp==="na"){
+        if(hp==="neg"&&s.shx==="prevpos"){ head="Làm lại sau 3 năm"; R("Khuyến cáo","Lần trước HPV (+), nay HPV âm tính: xét nghiệm lại sau 3 năm"); }
+        else if(hp==="neg"){ head="Tầm soát lại sau 5 năm"; R("Khuyến cáo","HPV âm tính: xét nghiệm HPV lại sau 5 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,14%"; }
         else if(hp==="p16"){ head="PAP phản xạ hoặc soi CTC"; R("Ưu tiên","Làm PAP phản xạ trên cùng mẫu"); R("Chấp nhận","Soi CTC ngay nếu không làm được PAP phản xạ; làm PAP lúc soi"); }
         else if(pos){ head="Làm PAP phản xạ"; R("Khuyến cáo","Làm PAP phản xạ để quyết định xử trí"); }
         else { head="Cần xét nghiệm"; R("Khuyến cáo","Từ 25 tuổi: xét nghiệm HPV đơn thuần hoặc co-test (HPV + PAP)"); }
       }else if(hp==="neg"){
-        if(pp==="nilm"){ head="Tầm soát lại sau 5 năm"; R("Khuyến cáo","Co-test âm tính: tầm soát lại sau 5 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,12%"; }
+        if(pp==="nilm"&&s.shx==="prevpos"){ head="Làm lại sau 3 năm"; R("Khuyến cáo","Lần trước HPV (+), nay co-test âm tính: xét nghiệm lại sau 3 năm"); }
+        else if(pp==="nilm"){ head="Tầm soát lại sau 5 năm"; R("Khuyến cáo","Co-test âm tính: tầm soát lại sau 5 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,12%"; }
         else if(pp==="ascus"){ head="Làm lại sau 3 năm"; R("Khuyến cáo","HPV âm tính, ASC-US: xét nghiệm HPV / co-test sau 3 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,40%"; }
         else if(pp==="lsil"){ head="Làm lại sau 1 năm"; R("Khuyến cáo","HPV âm tính, LSIL: xét nghiệm HPV / co-test sau 1 năm"); risk="Nguy cơ CIN 3+ tức thời ≈ 1,1%"; }
         else if(pp==="asch"){ head="Soi CTC"; R("Khuyến cáo","Soi CTC và sinh thiết, bất kể HPV"); }
@@ -8928,33 +8967,39 @@ function scr(){
       }else{
         if(pp==="nilm"){
           if(hp==="p16"){ head="Soi CTC"; R("Khuyến cáo","HPV 16/18 (+) dù PAP bình thường: soi CTC"); }
-          else if(s.shx==="prevpos"){ head="Soi CTC"; R("Khuyến cáo","HPV (+), PAP bình thường 2 lần liên tiếp: soi CTC"); risk="Nguy cơ CIN 3+ tức thời > 4%"; }
+          else if(s.shx==="prevpos"){ head="Soi CTC"; R("Khuyến cáo","Lần trước HPV (+), nay vẫn HPV (+) dù PAP bình thường: soi CTC"); risk="Nguy cơ CIN 3+ tức thời > 4%"; }
           else { head="Làm lại sau 1 năm"; R("Khuyến cáo","HPV (+), PAP bình thường: xét nghiệm HPV / co-test sau 1 năm"); risk="Nguy cơ CIN 3+ tức thời ≈ 2,1%"; P("1 năm","HPV / co-test. Còn HPV (+): soi CTC. Âm tính: làm lại sau 3 năm"); }
         }else if(pp==="ascus"||pp==="lsil"){
-          if(s.shx==="neg5"&&hp!=="p16"){ head="Làm lại sau 1 năm"; R("Khuyến cáo","Đã có HPV / co-test âm tính trong 5 năm qua: xét nghiệm lại sau 1 năm thay vì soi ngay"); risk="Nguy cơ CIN 3+ tức thời ≈ 2%"; }
+          if(s.shx==="neg5"&&hp!=="p16"&&hp0!=="pext"){ head="Làm lại sau 1 năm"; R("Khuyến cáo","Đã có HPV / co-test âm tính trong 5 năm qua: xét nghiệm lại sau 1 năm thay vì soi ngay"); risk="Nguy cơ CIN 3+ tức thời ≈ 2%"; }
           else { head="Soi CTC"; R("Khuyến cáo","Soi CTC và sinh thiết"); risk="HPV (+), ASC-US: nguy cơ CIN 3+ tức thời ≈ 4,2%"; }
         }else if(pp==="asch"){ head=canExp?"Soi CTC hoặc điều trị nhanh":"Soi CTC"; R(canExp?"Chấp nhận":"Khuyến cáo","Soi CTC và sinh thiết"); if(canExp) R("Chấp nhận",EXP); risk="HPV (+), ASC-H: nguy cơ CIN 3+ tức thời ≈ 26%"; }
-        else { var pref=canExp&&(hp==="p16"||s.shx==="under");
+        else { var pref=canExp&&(hp0==="p16"||s.shx==="under");
           head=pref?"Điều trị nhanh (ưu tiên)":(canExp?"Điều trị nhanh hoặc soi CTC":"Soi CTC");
           if(canExp){ R(pref?"Ưu tiên":"Chấp nhận",EXP); R("Chấp nhận","Soi CTC và sinh thiết"); } else R("Khuyến cáo","Soi CTC và sinh thiết");
-          risk=hp==="p16"?"HPV 16 (+), HSIL: nguy cơ CIN 3+ tức thời ≈ 60%, ung thư ≈ 8% (ASCCP tính cho HPV 16)":(s.shx==="under"?"HPV (+), HSIL, không tầm soát > 5 năm: nguy cơ CIN 3+ ≈ 64%":"HPV (+), HSIL: nguy cơ CIN 3+ tức thời ≈ 49%"); }
+          risk=hp0==="p16"?"HPV 16 (+), HSIL: nguy cơ CIN 3+ tức thời ≈ 60%, ung thư ≈ 8% (ASCCP tính cho HPV 16)":(s.shx==="under"?"HPV (+), HSIL, không tầm soát > 5 năm: nguy cơ CIN 3+ ≈ 64%":"HPV (+), HSIL: nguy cơ CIN 3+ tức thời ≈ 49%"); }
       }
-      if(s.spreg==="yes"&&recs.some(function(r){return /Soi CTC/.test(r[1]);})) warn="Mang thai: không nạo kênh, không điều trị nhanh; chỉ sinh thiết khi nghi ung thư. Có thể hoãn soi CTC đến ≥ 4 tuần sau sinh nếu tổn thương không nghi ngờ.";
+      if(phigh) warn=(warn?warn+" ":"")+"Lần trước PAP "+{asch:"ASC-H",hsil:"HSIL",agc:"AGC"}[ppp]+": bệnh nhân đang theo dõi sau soi CTC, ASCCP xử trí theo nhánh theo dõi sau soi (không theo tầm soát thường quy). Đối chiếu thêm công cụ CIN.";
+      if(s.spreg==="yes"&&recs.some(function(r){return /Soi CTC/.test(r[1]);})) warn=(warn?warn+" ":"")+"Mang thai: không nạo kênh, không điều trị nhanh; chỉ sinh thiết khi nghi ung thư. Có thể hoãn soi CTC đến ≥ 4 tuần sau sinh nếu tổn thương không nghi ngờ.";
     }
     if(!plan.length&&/sau 1 năm/.test(head)) P("1 năm","Xét nghiệm lại. Bất thường: soi CTC hoặc xử trí theo nguy cơ. Âm tính: làm lại sau 3 năm");
   }else{
     g("wpop","Đối tượng",[["gen","Phụ nữ nói chung"],["hiv","Phụ nữ nhiễm HIV"]]);
     g("wgt","Kết quả HPV DNA (định type mở rộng)",[["neg","Âm tính"],["g1a","Nhóm 1a: HPV16"],["g1b","Nhóm 1b: HPV18, 45"],["g1c","Nhóm 1c: HPV31, 33, 35, 52, 58"],["g1d","Nhóm 1d: HPV39, 51, 56, 59"],["pnt","Dương tính, không định type"]]);
-    var hiv=s.wpop==="hiv", gt=s.wgt, tri=(gt==="g1d"||gt==="pnt");
-    if(tri) g("wtri","Phân loại bằng VIA hoặc soi CTC",[["na","Chưa làm"],["neg","Âm tính"],["pos","Dương tính"]]);
-    line=(hiv?"Phụ nữ nhiễm HIV":"Phụ nữ nói chung")+" · "+{neg:"HPV âm tính",g1a:"HPV16",g1b:"HPV18/45",g1c:"HPV31/33/35/52/58",g1d:"HPV39/51/56/59",pnt:"HPV (+) không định type"}[gt];
+    var hiv=s.wpop==="hiv", gt=s.wgt;
+    if(!hiv) g("wcap","Tỷ lệ bệnh nhân quay lại theo dõi",[["hi","Từ 60% trở lên"],["lo","Dưới 60%"]]);
+    var lo=!hiv&&s.wcap==="lo", tri=hiv?gt!=="neg":(!lo&&(gt==="g1d"||gt==="pnt"));
+    if(tri) g("wtri","Phân loại bằng VIA hoặc đánh giá qua soi cổ tử cung",[["na","Chưa làm"],["neg","Âm tính"],["pos","Dương tính"]]);
+    line=(hiv?"Phụ nữ nhiễm HIV":"Phụ nữ nói chung"+(lo?", theo dõi < 60%":""))+" · "+{neg:"HPV âm tính",g1a:"HPV16",g1b:"HPV18/45",g1c:"HPV31/33/35/52/58",g1d:"HPV39/51/56/59",pnt:"HPV (+) không định type"}[gt];
     if(gt==="neg"){ head=hiv?"Tầm soát lại sau 3–5 năm":"Tầm soát lại sau 5–10 năm"; R("Khuyến cáo",hiv?"HPV DNA mỗi 3–5 năm (bắt đầu từ 25 tuổi)":"HPV DNA mỗi 5–10 năm (bắt đầu từ 30 tuổi)"); R("Chấp nhận","Sau 50 tuổi: có thể ngừng nếu 2 lần liên tiếp âm tính đúng hạn"); }
-    else if(!tri){ head="Điều trị"; R("Ưu tiên","Điều trị hủy mô (đốt nhiệt / áp lạnh) sau khi đánh giá đủ điều kiện bằng VIA hoặc soi CTC"); R("Khuyến cáo","Không đủ điều kiện hủy mô (tổn thương lan vào kênh, > 75% cổ ngoài, nghi ung thư): LEEP hoặc chuyển tuyến"); risk=gt==="g1a"?"HPV16 gây khoảng một nửa số ca ung thư cổ tử cung":"Nhóm nguy cơ cao: điều trị không cần xét nghiệm phân loại thêm"; P("12 tháng sau điều trị","Xét nghiệm HPV DNA để kiểm tra điều trị"); }
+    else if(!tri){ head="Điều trị"; R("Ưu tiên","Điều trị hủy mô (đốt nhiệt / áp lạnh) sau khi đánh giá đủ điều kiện bằng VIA hoặc soi CTC"); R("Khuyến cáo","Không đủ điều kiện hủy mô (tổn thương lan vào kênh, > 75% cổ ngoài, nghi ung thư): LEEP hoặc chuyển tuyến"); risk=lo?"Tỷ lệ theo dõi thấp: WHO ưu tiên điều trị mọi trường hợp HPV (+) để tránh mất dấu":gt==="g1a"?"HPV16 gây khoảng một nửa số ca ung thư cổ tử cung":"Nhóm 1a đến 1c: điều trị không cần xét nghiệm phân loại thêm"; if(lo&&gt==="g1d") R("Chấp nhận","Nếu dùng xét nghiệm 8 type (không có nhóm 1d): chỉ điều trị nhóm 1a đến 1c"); P("12 tháng sau điều trị","Xét nghiệm HPV DNA để kiểm tra điều trị"); }
     else if(s.wtri==="pos"){ head="Điều trị"; R("Khuyến cáo","Điều trị hủy mô nếu đủ điều kiện, nếu không thì LEEP"); P("12 tháng sau điều trị","Xét nghiệm HPV DNA"); }
     else if(s.wtri==="neg"){ head=hiv?"Làm lại HPV sau 12 tháng":"Làm lại HPV sau 24 tháng"; R("Khuyến cáo",hiv?"Phân loại âm tính: xét nghiệm HPV lại sau 12 tháng":"Phân loại âm tính: xét nghiệm HPV lại sau 24 tháng"); }
-    else { head="Phân loại thêm"; R("Ưu tiên","Phân loại bằng VIA hoặc ấn tượng soi CTC (ưu tiên hơn tế bào học / nhuộm kép)"); R("Chấp nhận","Tế bào học nếu sẵn có"); }
+    else if(hiv){ head="Phân loại thêm"; R("Khuyến cáo","Phân loại bằng định type giới hạn, soi CTC, VIA hoặc tế bào học"); }
+    else { head="Phân loại thêm"; R("Ưu tiên","Phân loại bằng VIA hoặc đánh giá qua soi cổ tử cung (ưu tiên hơn tế bào học / nhuộm kép)"); R("Chấp nhận","Tế bào học nếu sẵn có"); }
+    if(hiv&&gt!=="neg") risk="WHO 2026 chưa khuyến cáo định type mở rộng cho phụ nữ nhiễm HIV; áp dụng hướng dẫn 2021: phân loại mọi trường hợp HPV (+)";
     warn="Hướng dẫn WHO dành cho chương trình tầm soát dựa vào cộng đồng, chọn cách làm theo năng lực theo dõi và điều trị. Tại bệnh viện có đủ PAP, HPV và soi CTC, nên ưu tiên phác đồ ASCCP.";
   }
+  if(s.smode==="asccp"&&s.ssit!=="rout"&&s.sage==="gt65") warn=(warn?warn+" ":"")+"Trên 65 tuổi: kết quả bất thường vẫn xử trí như trên. Tiêu chí ngừng tầm soát (ACS 2026, ACOG 2026): chọn tình huống \"Tầm soát thường quy\".";
   return {G:G,recs:recs,plan:plan,head:head,risk:risk,warn:warn,line:line};
 }
 function txt(r,t){ return t.title+"\n"+r.line+"\nĐề xuất: "+r.head+"\n"+r.recs.map(function(x){return "- "+x[0]+": "+x[1];}).join("\n")+(r.plan.length?"\nTheo dõi: "+r.plan.map(function(x){return x[0]+": "+x[1];}).join("; "):""); }
@@ -8967,6 +9012,8 @@ function draw(){
   h+='<div class="card ct-card"><h3>Các lựa chọn theo hướng dẫn</h3>'+r.recs.map(function(x){ return '<div class="ct-rec"><span class="ct-lv '+(LV[x[0]]||"c")+'">'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>'; }).join("")+'</div>';
   if(r.plan.length) h+='<div class="card ct-card"><h3>'+(T.id==="cin"?(S.mode==="post"?"Lịch theo dõi sau điều trị":"Lịch theo dõi nếu chọn theo dõi"):"Bước tiếp theo")+'</h3>'+r.plan.map(function(x){ return '<div class="ct-pl"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'; }).join("")+'</div>';
   else if(T.id==="cin") h+='<div class="card ct-card"><h3>Lịch theo dõi nếu chọn theo dõi</h3><div class="ct-pl"><span>Không khuyến cáo theo dõi trong trường hợp này</span></div></div>';
+  if(T.id==="cin"){ var wl=S.mode==="post"?[["1 năm sau điều trị","Xét nghiệm HPV (ưu tiên hơn VIA hoặc tế bào học)"],["Sau đó","HPV âm tính: quay lại tầm soát định kỳ bằng HPV"]]:[["Trước điều trị","Bôi acid acetic 3–5%, nhìn bằng mắt thường hoặc máy soi để đánh giá đủ điều kiện hủy mô"],["Đủ điều kiện","Hủy mô: áp lạnh hoặc đốt nhiệt"],["Không đủ điều kiện","LEEP; nơi không có LEEP: khoét chóp dao lạnh"],["Nghi ung thư","Sinh thiết, đánh giá và xử trí tiếp"],["1 năm sau điều trị","Xét nghiệm HPV (ưu tiên hơn VIA hoặc tế bào học)"]];
+    h+='<div class="card ct-card"><h3>Theo WHO (2021, 2026)</h3>'+wl.map(function(x){ return '<div class="ct-pl"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'; }).join("")+(S.mode==="post"?"":'<p class="ct-foot"><b>Đủ điều kiện hủy mô:</b> '+esc("Không nghi ung thư xâm lấn hay tổn thương tuyến; thấy toàn bộ vùng chuyển tiếp và toàn bộ tổn thương: vùng chuyển tiếp type 1, hoặc type 2 mà đầu dụng cụ chạm tới giới hạn trên của vùng chuyển tiếp")+'.<br><b>Không đủ điều kiện:</b> '+esc("Vùng chuyển tiếp type 3; type 2 mà ranh giới gai trụ nằm ngoài tầm đầu dụng cụ; nghi ung thư xâm lấn hay tổn thương tuyến. Tổn thương lan vào kênh hoặc chiếm trên 75% cổ ngoài: chưa có bằng chứng cho hủy mô, các nghiên cứu chuyển sang cắt")+'.</p>')+'</div>'; }
   if(r.warn) h+='<div class="ct-warn">'+esc(r.warn)+'</div>';
   h+='<button type="button" class="ct-copy" id="ctCopy">Chép đề xuất</button><p class="ct-foot">Công cụ chỉ gợi ý theo hướng dẫn, quyết định cuối cùng thuộc về bác sĩ điều trị.'+(T.id==="cin"?' Bệnh nhân mang thai, suy giảm miễn dịch hoặc tổn thương tuyến không nằm trong phạm vi phác đồ này.':' Phụ nữ suy giảm miễn dịch theo ASCCP: soi CTC khi HPV (+) ASC-US trở lên hoặc LSIL trở lên.')+'</p></div></div></div>';
   host.innerHTML=h; host.__r=r; host.__t=T;
