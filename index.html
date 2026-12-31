@@ -3360,16 +3360,16 @@ function viewLogin(){
 /* ---------- đăng nhập lần đầu: bắt buộc đổi mật khẩu ---------- */
 function viewChg(a){
   if(!canSaveHere()){
-    card(brand()+'<p class="ac-p"><b>'+esc(a.name)+'</b>: đây là lần đăng nhập đầu tiên, cần <b>đổi mật khẩu</b> trước khi sử dụng.</p><p class="ac-p">Thiết bị này không lưu được mật khẩu mới. Hãy đăng nhập lần đầu trên <b>máy tính ở khoa</b> để đổi mật khẩu, sau đó dùng mật khẩu mới trên điện thoại.</p><div class="ac-row"><button type="button" class="btn p" id="acBk">Quay lại</button></div>');
-    document.getElementById("acBk").onclick=viewLogin; return;
+    card(brand()+'<p class="ac-p"><b>'+esc(a.name)+'</b>: bạn đang dùng <b>mật khẩu mặc định</b>. Nên đổi mật khẩu khi có dịp.</p><p class="ac-p">Thiết bị này không lưu được mật khẩu mới. Khi ngồi ở <b>máy tính khoa</b>, vào tên mình ở góc trên → <b>Đổi mật khẩu</b>.</p><div class="ac-row"><button type="button" class="btn p" id="acGo">Tiếp tục vào app</button></div>');
+    document.getElementById("acGo").onclick=function(){ start(a); }; return;
   }
-  card(brand()+'<p class="ac-p">Chào <b>'+esc(a.name)+'</b>. Đây là lần đăng nhập đầu tiên, hãy <b>đặt mật khẩu mới</b> trước khi sử dụng.</p>'
+  card(brand()+'<p class="ac-p">Chào <b>'+esc(a.name)+'</b>. Bạn đang dùng <b>mật khẩu mặc định</b>. Nên đặt mật khẩu mới ngay (không bắt buộc, có thể để sau).</p>'
     +'<label class="ac-l">Mật khẩu mới (từ 6 ký tự)<input id="acP" type="password" autocomplete="new-password"></label>'
     +'<label class="ac-l">Nhập lại mật khẩu mới<input id="acP2" type="password" autocomplete="new-password"></label>'
-    +'<div class="ac-m" id="acMsg"></div><div class="ac-row"><button type="button" class="btn" id="acBk">Quay lại</button><button type="button" class="btn p" id="acOk">Đổi mật khẩu và vào</button></div>'
+    +'<div class="ac-m" id="acMsg"></div><div class="ac-row"><button type="button" class="btn" id="acBk">Để sau</button><button type="button" class="btn p" id="acOk">Đổi mật khẩu và vào</button></div>'
     +'<div class="ac-s" style="margin-top:8px">Nếu được hỏi, chọn đúng file Tổng hợp đang mở để lưu mật khẩu.</div>');
   var p=document.getElementById("acP"), p2=document.getElementById("acP2"); p.focus();
-  document.getElementById("acBk").onclick=viewLogin;
+  document.getElementById("acBk").onclick=function(){ start(a); };
   var ok=async function(){
     if(BUSY) return; var v=p.value;
     if(v.length<6) return msgSet("Mật khẩu mới tối thiểu 6 ký tự.",true); if(v!==p2.value) return msgSet("Hai mật khẩu chưa giống nhau.",true);
@@ -3465,7 +3465,7 @@ function acMgr(){
   var o=modal("acMgrM",'<div class="wt-box" style="max-width:760px"><div class="wt-bh"><b style="flex:1">Quản lý tài khoản</b><button class="btn" id="mgX">Đóng</button></div><div style="padding:6px 16px 16px"><div id="mgB"></div>'
     +'<div class="sec2">Thêm tài khoản</div><div class="ac-g"><label class="ac-l">Họ tên<input id="mgN" autocomplete="off" placeholder="NT. Nguyễn Văn B"></label><label class="ac-l">Tên đăng nhập<input id="mgU" autocomplete="off"></label><label class="ac-l">Vai trò<select id="acMgR"><option value="nt">Nội trú</option><option value="ck1">BSCKI</option><option value="ck2">BSCKII</option><option value="ch">Cao học</option><option value="bs">BS. chính</option></select></label></div>'
     +'<div class="ac-row"><button class="btn p" id="mgAdd" type="button">Tạo tài khoản</button></div><div class="ac-m" id="mgM"></div>'
-    +'<div class="ac-s">Học viên: tên đăng nhập tự tạo từ họ tên (tên + chữ cái đầu các chữ còn lại, vd. nghiadt), mật khẩu mặc định <b>Khoangoai2</b>, lần đăng nhập đầu bắt buộc đổi mật khẩu (trên máy tính khoa). BS. chính nhận mật khẩu tạm ngẫu nhiên. Ứng dụng chỉ lưu bản băm.</div></div></div>');
+    +'<div class="ac-s">Học viên: tên đăng nhập tự tạo từ họ tên (tên + chữ cái đầu các chữ còn lại, vd. nghiadt), mật khẩu mặc định <b>Khoangoai2</b>, khi còn dùng mật khẩu mặc định sẽ được nhắc đổi mỗi lần đăng nhập (không bắt buộc; chỉ đổi được trên máy tính khoa). BS. chính nhận mật khẩu tạm ngẫu nhiên. Ứng dụng chỉ lưu bản băm.</div></div></div>');
   var body=o.querySelector("#mgB"), M=o.querySelector("#mgM"); o.querySelector("#mgX").onclick=o._close;
   function say(t,bad){ M.textContent=t; M.style.color=bad?"#c01525":"#17794a"; }
   function nBS(){ return TK.rows.filter(function(a){ return a.role==="bs"&&a.on; }).length; }
@@ -3479,7 +3479,7 @@ function acMgr(){
   async function act(a,x,v){
     if(BUSY) return; BUSY=true;
     try{
-      if(a==="rs"){ var lr=x.role!=="bs", pw=lr?PW_DEF:tmpPw(); x.salt=newSalt(); x.hash=await hashPw(pw,x.salt); x.chg=1; var r=await saveAcc(x); if(r.err) say(r.err,1); else say("Mật khẩu của "+x.name+" ("+x.u+") đã đặt lại thành: "+pw+" — lần đăng nhập tới phải đổi mật khẩu."); }
+      if(a==="rs"){ var lr=x.role!=="bs", pw=lr?PW_DEF:tmpPw(); x.salt=newSalt(); x.hash=await hashPw(pw,x.salt); x.chg=1; var r=await saveAcc(x); if(r.err) say(r.err,1); else say("Mật khẩu của "+x.name+" ("+x.u+") đã đặt lại thành: "+pw+" — khi đăng nhập sẽ được nhắc đổi mật khẩu."); }
       else if(a==="tg"){ if(x.on&&x.role==="bs"&&nBS()<=1){ say("Không thể tắt BS. chính cuối cùng.",1); BUSY=false; return; } if(x.u===SESS.u&&x.on){ say("Không thể tự tắt tài khoản đang đăng nhập.",1); BUSY=false; return; } x.on=!x.on; var r2=await saveAcc(x); if(r2.err){ x.on=!x.on; say(r2.err,1); } else say("Đã "+(x.on?"bật":"tắt")+" tài khoản "+x.u+"."+((!x.on&&window.v6AsgCount&&window.v6AsgCount(x.u))?" Lưu ý: còn "+window.v6AsgCount(x.u)+" ca đang giao cho người này — nên giao lại.":"")); }
       else if(a==="del"){ if(x.role!=="nt"){ say("Chỉ xóa được tài khoản Nội trú.",1); BUSY=false; return; } var nA=window.v6AsgCount?window.v6AsgCount(x.u):0; if(!confirm("Xóa hẳn tài khoản "+x.name+" ("+x.u+")?\nGhi chú/BBHC đã nhập trước đó vẫn giữ nguyên tên người nhập."+(nA?"\n\nLƯU Ý: nội trú này còn "+nA+" ca đang phụ trách — nên giao lại cho người khác.":""))){ BUSY=false; return; } var rd=await removeAcc(x.u); if(!rd||rd.err) say((rd&&rd.err)||"Không xóa được.",1); else say("Đã xóa tài khoản "+x.u+"."); }
       else if(a==="rl"){ var to=v||(x.role==="bs"?"nt":"bs"), nr=to==="bs"?"bs":"nt";
@@ -3496,7 +3496,7 @@ function acMgr(){
     if(!n) return say("Nhập họ tên.",1); if(!okU(u)) return say("Tên đăng nhập 3–30 ký tự: chữ không dấu, số, . _ -",1); if(TK.rows.some(function(a){ return a.u===u; })) return say("Tên đăng nhập đã tồn tại.",1);
     BUSY=true;
     try{ var lr=rl!=="bs", pw=lr?PW_DEF:tmpPw(), salt=newSalt(), a={u:u,name:n,role:rl==="bs"?"bs":"nt",lv:(rl==="bs"||rl==="nt")?"":rl,salt:salt,hash:await hashPw(pw,salt),on:true,by:SESS.name,day:today(),chg:1}; var r=await saveAcc(a);
-      if(r.err) say(r.err,1); else { say("Đã tạo tài khoản "+n+": tên đăng nhập "+u+", mật khẩu "+pw+". Lần đăng nhập đầu phải đổi mật khẩu."); o.querySelector("#mgU")._auto=true; o.querySelector("#mgN").value=""; o.querySelector("#mgU").value=""; await readTK(); draw(); }
+      if(r.err) say(r.err,1); else { say("Đã tạo tài khoản "+n+": tên đăng nhập "+u+", mật khẩu "+pw+". Khi đăng nhập sẽ được nhắc đổi mật khẩu (không bắt buộc)."); o.querySelector("#mgU")._auto=true; o.querySelector("#mgN").value=""; o.querySelector("#mgU").value=""; await readTK(); draw(); }
     }catch(e){ say("Lỗi: "+(e&&e.message||e),1); }
     BUSY=false;
   };
