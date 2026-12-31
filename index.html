@@ -8979,8 +8979,8 @@ function scr(){
       else if(pp==="na"){
         if(hp==="neg"&&s.shx==="prevpos"){ head="Xét nghiệm lại sau 3 năm"; R("Khuyến cáo","Lần trước HPV (+), nay HPV âm tính: xét nghiệm lại sau 3 năm"); }
         else if(hp==="neg"){ head="Tầm soát lại sau 5 năm"; R("Khuyến cáo","HPV âm tính: xét nghiệm HPV lại sau 5 năm"); risk="Nguy cơ CIN 3+ 5 năm ≈ 0,14%"; }
-        else if(hp==="p16"){ head="PAP phản xạ hoặc soi CTC"; R("Ưu tiên","Làm PAP phản xạ trên cùng mẫu"); R("Chấp nhận","Không làm được PAP phản xạ thì soi CTC ngay và làm PAP lúc soi"); }
-        else if(pos){ head="Làm PAP phản xạ"; R("Khuyến cáo","Làm PAP phản xạ (hoặc nhuộm kép p16/Ki-67) trên cùng mẫu để quyết định hướng xử trí"); }
+        else if(hp==="p16"){ head="Phân tầng bằng PAP trên cùng mẫu hoặc soi CTC"; R("Ưu tiên","Phân tầng bằng làm PAP trên cùng mẫu thử"); R("Chấp nhận","Không làm được PAP trên cùng mẫu thử thì soi CTC ngay và làm PAP lúc soi"); }
+        else if(pos){ head="Phân tầng bằng PAP trên cùng mẫu"; R("Khuyến cáo","Phân tầng bằng làm PAP (hoặc nhuộm kép p16/Ki-67) trên cùng mẫu thử để quyết định hướng xử trí"); }
         else { head="Cần xét nghiệm"; R("Khuyến cáo","Từ 25 tuổi: xét nghiệm HPV đơn thuần hoặc co-test (HPV + PAP)"); }
       }else if(hp==="neg"){
         if(pp==="nilm"&&s.shx==="prevpos"){ head="Xét nghiệm lại sau 3 năm"; R("Khuyến cáo","Lần trước HPV (+), nay co-test âm tính: xét nghiệm lại sau 3 năm"); }
@@ -8991,7 +8991,7 @@ function scr(){
         else { head=canExp?"Soi CTC hoặc điều trị nhanh":"Soi CTC"; R(canExp?"Chấp nhận":"Khuyến cáo","Soi CTC và sinh thiết"); if(canExp) R("Chấp nhận",EXP); risk="HPV âm tính, HSIL: nguy cơ CIN 3+ tức thời ≈ 25%"; }
       }else if(hp==="na"){
         if(pp==="nilm"){ head="Tầm soát lại sau 3 năm"; R("Khuyến cáo","PAP đơn thuần bình thường: PAP lại sau 3 năm"); }
-        else if(pp==="ascus"){ head="Làm HPV phản xạ"; R("Ưu tiên","Xét nghiệm HPV phản xạ: dương tính thì soi CTC, âm tính thì xét nghiệm lại sau 3 năm"); R("Chấp nhận","Làm lại PAP sau 1 năm"); }
+        else if(pp==="ascus"){ head="Phân tầng bằng HPV trên cùng mẫu"; R("Ưu tiên","Phân tầng bằng làm HPV trên cùng mẫu thử: dương tính thì soi CTC, âm tính thì xét nghiệm lại sau 3 năm"); R("Chấp nhận","Làm lại PAP sau 1 năm"); }
         else if(pp==="lsil"||pp==="asch"){ head="Soi CTC"; R("Khuyến cáo","Soi CTC và sinh thiết"); }
         else { head=canExp?"Soi CTC hoặc điều trị nhanh":"Soi CTC"; R(canExp?"Chấp nhận":"Khuyến cáo","Soi CTC và sinh thiết"); if(canExp) R("Chấp nhận",EXP); }
       }else{
