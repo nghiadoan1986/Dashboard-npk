@@ -8827,6 +8827,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 "use strict";
 var host=document.getElementById("p_ct"); if(!host) return;
 var REF_ASCCP='<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7147428/" target="_blank" rel="noopener">ASCCP 2019: Perkins RB và cs. 2019 ASCCP Risk-Based Management Consensus Guidelines. J Low Genit Tract Dis 2020;24(2):102–131</a>';
+var REF_EG='<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7147417/" target="_blank" rel="noopener">Bảng nguy cơ ASCCP 2019: Egemen D và cs. J Low Genit Tract Dis 2020;24(2):132–143</a>';
 var REF_ASCCP24='<a href="https://www.asccp.org/Assets/80742b9b-2b64-4140-a81c-981eaab5ee26/638467215678330000/enduring-guidelines-extended-genotyping-summary-032224-pdf" target="_blank" rel="noopener">ASCCP 2024: Enduring Guidelines, áp dụng kết quả định type HPV mở rộng (bản tóm tắt)</a>';
 var REF_WHO_TA='<a href="https://www.who.int/publications/i/item/9789241550598" target="_blank" rel="noopener">WHO 2019: WHO guidelines for the use of thermal ablation for cervical pre-cancer lesions</a>';
 var REF_ACS='<a href="https://doi.org/10.3322/caac.70041" target="_blank" rel="noopener">ACS 2026: Perkins RB và cs. Self-collected vaginal specimens for HPV testing and guidance on screening exit: an update to the ACS cervical cancer screening guideline. CA Cancer J Clin 2026;76:e70041</a>';
@@ -8835,7 +8836,7 @@ var REF_HRSA='<a href="https://www.hrsa.gov/womens-guidelines" target="_blank" r
 var REF_WHO='<a href="https://www.who.int/publications/i/item/9789240121744" target="_blank" rel="noopener">WHO 2026: Recommendations on the use of HPV DNA genotyping for cervical cancer screening</a><br><a href="https://www.who.int/publications/i/item/9789240030824" target="_blank" rel="noopener">WHO 2021: WHO guideline for screening and treatment of cervical pre-cancer lesions, ấn bản 2</a>';
 var TOOLS=[
  {id:"scr",name:"Xử trí kết quả tầm soát",sub:"PAP / HPV · ASCCP, WHO, ACS, ACOG, HRSA",title:"Xử trí kết quả tầm soát ung thư cổ tử cung",modeKey:"smode",modes:[["asccp","Theo ASCCP 2019 / 2024"],["who","Theo WHO 2021 / 2026"]],calc:function(){return scr();},ref:function(){var U=REF_ACS+"<br>"+REF_ACOG+"<br>"+REF_HRSA, A=REF_ASCCP+"<br>"+REF_ASCCP24; return S.smode==="who"?REF_WHO+"<br>"+A+"<br>"+U:(S.smode==="asccp"&&S.ssit==="rout")?U+"<br>"+A+"<br>"+REF_WHO:A+"<br>"+U+"<br>"+REF_WHO;}},
- {id:"cin",name:"Xử trí CIN theo ASCCP 2019",sub:"ASCCP 2019 và WHO",title:"Xử trí CIN theo ASCCP 2019",modeKey:"mode",modes:[["init","Xử trí ban đầu"],["post","Theo dõi sau điều trị"]],calc:function(){return cin();},ref:function(){return REF_ASCCP+"<br>"+REF_WHO+"<br>"+REF_WHO_TA;}}
+ {id:"cin",name:"Xử trí CIN theo ASCCP 2019",sub:"ASCCP 2019 và WHO",title:"Xử trí CIN theo ASCCP 2019",modeKey:"mode",modes:[["init","Xử trí ban đầu"],["post","Theo dõi sau điều trị"]],calc:function(){return cin();},ref:function(){return REF_ASCCP+"<br>"+REF_EG+"<br>"+REF_WHO+"<br>"+REF_WHO_TA;}}
 ];
 var S={tool:"scr",mode:"init",age:"ge25",hist:"cin2",pap:"lsil",vis:"yes",fert:"no",persist:"no",margin:"neg",hyst:"no",
   smode:"asccp",ssit:"res",sage:"ge25",shpv:"poth",spap:"nilm",shx:"unk",sphpv:"unk",sppap:"unk",spreg:"no",wpop:"gen",wcap:"hi",wgt:"g1d",wtri:"na"};
@@ -8867,17 +8868,17 @@ function cin(){
     line+=hl+(s.hist==="cin1"?" · PAP trước "+pl:"");
     if(s.hist==="cin1"&&!young){
       if(lowPap){
-        risk="Nguy cơ CIN 3+ sau 5 năm khoảng 2% (ASCCP 2019, mục I.5)";
+        risk={nilm:"Nguy cơ CIN 3+: 0,74% sau 1 năm, 2,8% sau 5 năm",ascus:"Nguy cơ CIN 3+: 0,53% sau 1 năm, 2,6% sau 5 năm",lsil:"Nguy cơ CIN 3+: 0,74% sau 1 năm, 2,3% sau 5 năm"}[s.pap]+" (bảng 3, Egemen 2020)";
         if(s.persist==="yes"){ head="Vẫn ưu tiên theo dõi"; R("Ưu tiên","Theo dõi, xét nghiệm HPV sau 1 năm"); R("Chấp nhận","Điều trị: "+LEEP+", hoặc hủy mô nếu soi thấy toàn bộ vùng chuyển tiếp và tổn thương"); }
         else { head="Theo dõi, HPV sau 1 năm"; R("Khuyến cáo","Theo dõi bằng xét nghiệm HPV sau 1 năm"); }
         P("1 năm","Xét nghiệm HPV"); P("Nếu HPV (+)","Soi CTC, xử trí theo kết quả sinh thiết"); P("Nếu HPV (−)","Xét nghiệm HPV lại sau 3 năm, sau đó theo dõi theo mức nguy cơ");
       }else if(s.pap==="hsil"){
-        risk="Nguy cơ CIN 3+ sau 1 năm: 3,9%";
+        risk="Nguy cơ CIN 3+: 3,9% sau 1 năm, 6,5% sau 5 năm (bảng 3, Egemen 2020)";
         if(s.vis==="yes"){ head=s.fert==="yes"?"Theo dõi sát hoặc LEEP":"LEEP hoặc theo dõi sát"; R("Chấp nhận",LEEP+" chẩn đoán ngay"); R("Chấp nhận","Xem lại tế bào học, mô học và hình ảnh soi, rồi xử trí theo chẩn đoán sau khi xem lại"); R("Chấp nhận","Theo dõi bằng soi CTC và xét nghiệm HPV sau 1 năm (soi thấy toàn bộ vùng chuyển tiếp, nạo kênh < CIN 2)"+(s.fert==="yes"?" (phù hợp với mong muốn giữ khả năng sinh sản)":"")); }
         else { head=LEEP; R("Khuyến cáo",LEEP+" chẩn đoán"); R("Chấp nhận","Xem lại tế bào học, mô học và hình ảnh soi, rồi xử trí theo chẩn đoán sau khi xem lại"); R("Không chấp nhận","Theo dõi khi soi không thấy toàn bộ vùng chuyển tiếp hoặc nạo kênh ≥ CIN 2"); }
         if(s.vis==="yes"){ P("1 năm","Soi CTC và xét nghiệm HPV"); P("2 năm","Năm 1 âm tính: xét nghiệm HPV lại"); P("5 năm","Âm tính cả năm 1 và năm 2: xét nghiệm HPV sau 3 năm, rồi theo dõi dài hạn như sau điều trị tổn thương mức độ cao (mục J.3)"); P("Bất kỳ lúc nào","Bất kỳ xét nghiệm nào bất thường: soi CTC lại, xử trí theo sinh thiết. PAP HSIL ở năm 1 hoặc năm 2: "+LEEP+" chẩn đoán"); }
       }else{
-        risk="Nguy cơ CIN 3+ sau 1 năm: 1,4%";
+        risk="Nguy cơ CIN 3+: 1,4% sau 1 năm, 5,6% sau 5 năm (bảng 3, Egemen 2020)";
         if(s.vis==="yes"){ head="Theo dõi, HPV sau 1 năm"; R("Khuyến cáo","Theo dõi bằng xét nghiệm HPV sau 1 năm"); R("Chấp nhận","Xem lại tế bào học, mô học và hình ảnh soi, rồi xử trí theo chẩn đoán sau khi xem lại"); R("Không khuyến cáo",LEEP); }
         else { head="Xem lại kết quả, cân nhắc khoét chóp"; R("Không chấp nhận","Theo dõi khi soi không thấy toàn bộ vùng chuyển tiếp hoặc nạo kênh không âm tính (Hình 10 chỉ cho theo dõi khi đủ hai điều kiện này)"); R("Chấp nhận","Xem lại tế bào học, mô học và hình ảnh soi, rồi xử trí theo chẩn đoán sau khi xem lại"); R("Cân nhắc",LEEP+" chẩn đoán"); warn="Hình 10 không vẽ riêng nhánh này cho người từ 25 tuổi. Với người dưới 25 tuổi, ASCCP khuyến cáo khoét chóp chẩn đoán khi soi không thấy toàn bộ vùng chuyển tiếp."; }
         if(s.vis==="yes"){ P("1 năm","Xét nghiệm HPV"); P("2 năm","Âm tính: xét nghiệm HPV lại"); P("5 năm","Âm tính cả năm 1 và năm 2: xét nghiệm HPV sau 3 năm, rồi theo dõi dài hạn (mục J.3)"); P("Bất kỳ lúc nào","Bất kỳ xét nghiệm nào bất thường: soi CTC lại, xử trí theo sinh thiết. PAP HSIL ở năm 1 hoặc năm 2, hoặc ASC-H kéo dài đến năm 2: "+LEEP+" chẩn đoán"); }
@@ -8905,10 +8906,10 @@ function cin(){
     if(s.hyst==="yes"){ line+="Sau cắt tử cung"; head="HPV mỗi năm";
       R("Khuyến cáo","Cắt tử cung để điều trị CIN 2+: xét nghiệm HPV mẫu âm đạo mỗi năm, 3 lần liên tiếp, rồi mỗi 3 năm cho đủ 25 năm (ASCCP 2019, mục K.4)");
       P("Mỗi năm","Xét nghiệm HPV. Kết quả bất thường: soi âm đạo, xử trí theo kết quả"); P("Sau 3 năm","HPV âm tính 3 năm liên tiếp: xét nghiệm HPV mỗi 3 năm, ít nhất 25 năm");
-    }else if(s.margin==="neg"){ line+="Sau LEEP / khoét chóp · diện cắt âm tính"; risk="Xét nghiệm HPV sau điều trị dự báo tái phát CIN 2+ tốt hơn diện cắt (91% so với 56%)";
+    }else if(s.margin==="neg"){ line+="Sau LEEP / khoét chóp · diện cắt âm tính"; risk="Xét nghiệm HPV sau điều trị dự báo tái phát CIN 2+ tốt hơn diện cắt (91% so với 56%)"+(young?"":". Lần theo dõi đầu: HPV âm tính, nguy cơ CIN 3+ 5 năm 2,0%; HPV dương tính, PAP NILM, nguy cơ tức thời 5,8% (bảng 5A, Egemen 2020)");
       if(young){ head="PAP sau 6 tháng"; R("Khuyến cáo","Xét nghiệm PAP sau 6 tháng (dưới 25 tuổi dùng PAP thay cho HPV, ASCCP 2019 mục J.1)"); P("6 tháng","PAP. Từ ASC-US trở lên: soi CTC và sinh thiết (ASCCP không nêu riêng ngưỡng PAP sau điều trị; suy từ mục J.1, J.2)"); P("Mỗi 6 tháng","PAP bình thường: tiếp tục PAP mỗi 6 tháng trong 3 năm"); P("Sau 3 năm","PAP mỗi năm. Từ 25 tuổi: xét nghiệm HPV mỗi 3 năm, ít nhất 25 năm"); }
       else { head="HPV sau 6 tháng"; R("Ưu tiên","Xét nghiệm HPV sau 6 tháng"); R("Chấp nhận","Soi CTC và nạo kênh sau 6 tháng"); R("Chấp nhận","PAP mỗi 6 tháng, chỉ khi không làm được HPV hoặc co-test (mục J.1)"); P("6 tháng","Xét nghiệm HPV. HPV (+): soi CTC và sinh thiết"); P("Mỗi năm","HPV âm tính: xét nghiệm HPV hoặc co-test mỗi năm đến khi âm tính 3 lần liên tiếp"); P("Sau đó","Mỗi 3 năm, ít nhất 25 năm, kể cả sau 65 tuổi"); }
-    }else{ line+="Sau LEEP / khoét chóp · diện cắt hoặc nạo kênh CIN 2+"; risk="Nguy cơ CIN 2+ tồn tại hoặc tái phát khi diện cắt dương tính: 17%";
+    }else{ line+="Sau LEEP / khoét chóp · diện cắt hoặc nạo kênh CIN 2+"; risk="Nguy cơ CIN 2+ tồn tại hoặc tái phát khi diện cắt dương tính: 17%"+(young?"":". Lần theo dõi đầu: HPV âm tính, nguy cơ CIN 3+ 5 năm 2,0%; HPV dương tính, PAP NILM, nguy cơ tức thời 5,8% (bảng 5A, Egemen 2020)");
       if(young){ head="Theo dõi, PAP sau 6 tháng"; R("Khuyến cáo","Theo dõi (dưới 25 tuổi, ASCCP 2019 mục J.2)"); R("Khuyến cáo","PAP sau 6 tháng (dưới 25 tuổi dùng PAP thay cho HPV, mục J.1)"); R("Chấp nhận","Soi CTC và nạo kênh sau 6 tháng"); }
       else if(s.fert==="yes"){ head="Theo dõi, HPV sau 6 tháng"; R("Khuyến cáo","Theo dõi, vì bệnh nhân lo ảnh hưởng thai kỳ sau này"); R("Ưu tiên","Xét nghiệm HPV sau 6 tháng"); R("Chấp nhận","Soi CTC và nạo kênh sau 6 tháng"); }
       else { head="Khoét chóp lại hoặc theo dõi"; R("Chấp nhận","Khoét chóp lại"); R("Chấp nhận","Theo dõi bằng xét nghiệm HPV sau 6 tháng (ưu tiên), hoặc soi CTC và nạo kênh sau 6 tháng"); }
