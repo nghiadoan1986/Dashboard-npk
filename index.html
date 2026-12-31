@@ -572,7 +572,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <button class="nav" data-p="hc" title="Hội chẩn"><span>📋</span><span class="lb">Hội chẩn</span><span class="n" id="bhc">–</span></button>
 <button class="nav" data-p="sm" title="Nội trú: theo dõi và nhập thông tin bệnh nhân đang nằm viện đến khi ra viện"><span>🩺</span><span class="lb">Nội trú</span><span class="n" id="bsm">–</span></button>
 <button class="nav" data-p="ck" title="Phiếu công khai thuốc"><span>💊</span><span class="lb">Phiếu công khai thuốc</span><span class="n" id="bck">–</span></button>
-<button class="nav" data-p="nc" title="Nghiên cứu khoa học: chọn mẫu, thống kê từ file lưu trữ hội chẩn"><span>🔬</span><span class="lb">Nghiên cứu</span><span class="n" id="bnc">–</span></button>
+<button class="nav" data-p="nc" title="Nghiên cứu khoa học: chọn mẫu, thống kê từ file lưu trữ hội chẩn"><span>🔬</span><span class="lb">Nghiên cứu</span><span class="n" id="bnc">–</span></button> <button class="nav" data-p="ct" title="Công cụ hỗ trợ lâm sàng: Xử trí CIN theo ASCCP 2019…"><span>🧰</span><span class="lb">Công cụ</span></button>
 <div class="grow"></div>
 <button class="nav" data-p="qn" id="navQN" title="Quản lý nghiên cứu (cần mật mã)"><span id="qnIc">🔒</span><span class="lb">Quản lý nghiên cứu</span></button>
 <button class="nav" id="bLockQN" style="display:none" title="Khóa lại tab Quản lý nghiên cứu"><span>🔒</span><span class="lb">Khóa nghiên cứu</span></button>
@@ -616,7 +616,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 <div class="wt-empty" id="smE" hidden></div></div>
 <div class="card wt-r" id="smD"><div class="wt-empty">Chọn một bệnh nhân bên trái để xem diễn biến.</div></div>
 </div></div></div>
-<div class="page" id="p_qn"><div class="qgate"><div class="qcard"><div class="qlock">🔒</div><h2>Quản lý nghiên cứu</h2><p>Tab này được mã hóa. Nhập mật mã để mở.</p><div class="qrow"><input type="password" id="qnPw" placeholder="Mật mã" autocomplete="new-password"><button class="btn" id="qnEye" type="button" title="Hiện/ẩn">👁</button></div><div id="qnErr" class="qerr"></div><button class="btn p" id="qnGo" type="button">Mở khóa</button></div></div></div>
+<div class="page" id="p_ct"></div><div class="page" id="p_qn"><div class="qgate"><div class="qcard"><div class="qlock">🔒</div><h2>Quản lý nghiên cứu</h2><p>Tab này được mã hóa. Nhập mật mã để mở.</p><div class="qrow"><input type="password" id="qnPw" placeholder="Mật mã" autocomplete="new-password"><button class="btn" id="qnEye" type="button" title="Hiện/ẩn">👁</button></div><div id="qnErr" class="qerr"></div><button class="btn p" id="qnGo" type="button">Mở khóa</button></div></div></div>
 <iframe class="page" id="fr_qn" style="display:none"></iframe><iframe class="page" id="fr_nb"></iframe><iframe class="page" id="fr_hc"></iframe><iframe class="page" id="fr_ck"></iframe><iframe class="page" id="fr_nc"></iframe></div>
 <div class="foot"><span class="sp"></span><span>Thiết kế bởi <b>BS. Đoàn Trọng Nghĩa</b> – Khoa Ngoại Phụ khoa, Bệnh viện Ung Bướu TP.HCM · v6 · cập nhật 19/12/2026</span></div></div>
 <div class="modal" id="mPush" style="z-index:60"><div class="mb" style="width:min(440px,92vw)"><h2 style="margin:0 0 4px">Đẩy sang danh sách hội chẩn</h2><div style="font-weight:700;color:var(--br);font-size:15px" id="phName"></div><div style="color:#6b7d77;font-size:12.5px;margin:4px 0 12px" id="phInfo"></div>
@@ -1248,7 +1248,7 @@ function uniSkin(k){
     st.textContent=UNI_CSS+UI_CSS+"@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}@media(max-width:640px){html .grid{grid-template-columns:minmax(0,1fr)!important}html .grid>*{min-width:0!important;grid-column:auto!important}html .thm-g2,html .app>.main{grid-template-columns:minmax(0,1fr)!important}html .thm-g2>*,html .app>.main>*{min-width:0!important;grid-column:auto!important}html .thm-df{grid-template-columns:repeat(2,minmax(0,1fr))!important}html .thm-df>button{min-width:0;min-height:42px;white-space:normal!important}html.thm-inframe .thm-docs .docrow{grid-template-columns:auto minmax(0,1fr)!important;justify-items:start}html.thm-inframe .thm-docs .docrow>label{grid-column:1/-1!important;white-space:normal!important}html.thm-hc .app>.main{display:block!important;overflow:visible!important;flex:none!important}html.thm-hc .main>.panel:not(.thm-drawer){height:auto!important}html.thm-hc .main>.panel:not(.thm-drawer)>.body{overflow:visible!important;flex:none!important}html.thm-hc .main>.panel:not(.thm-drawer)>.body>div:has(>table){flex:none!important;min-height:180px;max-height:70vh;overflow:auto!important}html.thm-inframe .thm-docs .docoff{width:52px!important;padding:4px!important}html.thm-inframe .roompick{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px}html.thm-hc div:has(>#btnDoiNgay)>button{white-space:normal!important;min-width:0!important;height:auto!important;min-height:42px;padding:5px 6px!important;font-size:12.5px!important}html .dateRow{flex-wrap:wrap!important}}"; d.documentElement.appendChild(st); uiWatch(d);
   }catch(e){}
 }
-const TITLES={ov:"Tổng quan",bn:"Bệnh nhân",nb:"Nhận bệnh mới",sm:"Nội trú",hc:"Hội chẩn",ck:"Phiếu công khai thuốc",nc:"Nghiên cứu"};
+const TITLES={ov:"Tổng quan",bn:"Bệnh nhân",nb:"Nhận bệnh mới",sm:"Nội trú",hc:"Hội chẩn",ck:"Phiếu công khai thuốc",nc:"Nghiên cứu",ct:"Công cụ"};
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
 
@@ -8763,4 +8763,145 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   },true);
 })();
 </script>
+<style id="ctcss">
+#p_ct .ct{max-width:1280px;margin:0 auto;padding:4px 2px 30px}
+#p_ct .ct-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+#p_ct .ct-tool{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 14px;text-align:left;cursor:pointer;font:inherit;min-height:44px}
+#p_ct .ct-tool b{display:block;font-size:14px}#p_ct .ct-tool small{color:var(--mu);font-size:12px}
+#p_ct .ct-tool.on{border-color:var(--br);box-shadow:0 0 0 2px var(--br) inset}
+#p_ct .ct-tool.soon{opacity:.6;cursor:default}
+#p_ct .ct-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+#p_ct .ct-head h2{margin:0;font-size:22px;color:var(--br)}#p_ct .ct-head p{margin:4px 0 0;color:var(--mu);font-size:13px}
+#p_ct .ct-tab{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:42px}
+#p_ct .ct-tab.on{background:var(--br);border-color:var(--br);color:#fff}
+#p_ct .ct-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#p_ct .ct-in{flex:1 1 360px;min-width:0}#p_ct .ct-out{flex:1.3 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+#p_ct .ct-g{padding:10px 0;border-top:1px solid var(--line)}#p_ct .ct-g:first-of-type{border-top:0}
+#p_ct .ct-g>div:first-child{font-weight:600;font-size:13.5px;margin-bottom:7px}
+#p_ct .ct-ops{display:flex;flex-wrap:wrap;gap:7px}
+#p_ct .ct-op{border:1px solid var(--line);background:var(--alt);color:var(--tx);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+#p_ct .ct-op.on{background:var(--br);border-color:var(--br);color:#fff;font-weight:600}
+#p_ct .ct-hero{background:#12503a;color:#fff;border-radius:14px;padding:16px 20px}
+#p_ct .ct-hero small{color:#b9dccb;font-size:12.5px}#p_ct .ct-hero b{display:block;font-size:23px;line-height:1.25;margin-top:4px}
+#p_ct .ct-hero div{margin-top:8px;font-size:13.5px;color:#d8ece2}
+#p_ct .ct-card h3{margin:0 0 10px;font-size:16px;color:var(--br)}
+#p_ct .ct-rec{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+#p_ct .ct-lv{flex:0 0 124px;text-align:center;border-radius:8px;padding:4px 6px;font-size:12.5px;font-weight:700}
+#p_ct .ct-lv.a{background:#1e7d43;color:#fff}#p_ct .ct-lv.b{background:#a3261b;color:#fff}
+#p_ct .ct-lv.c{background:#e3f1e9;color:#12503a}#p_ct .ct-lv.d{background:#fbe9e7;color:#8a1f14}
+#p_ct .ct-pl{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+#p_ct .ct-pl:first-of-type{border-top:0}#p_ct .ct-pl b{flex:0 0 100px;color:var(--br);font-size:13.5px}
+#p_ct .ct-warn{background:#fff4e5;border:1px solid #f3c98b;color:#7a4300;border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5}
+#p_ct .ct-foot{margin:0;font-size:12.5px;color:var(--mu)}
+#p_ct .ct-copy{border:1px solid var(--br);background:var(--card);color:var(--br);border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:42px;align-self:flex-start}
+@media(max-width:560px){#p_ct .ct-lv{flex-basis:96px}#p_ct .ct-pl b{flex-basis:78px}#p_ct .ct-hero b{font-size:20px}}
+</style>
+<script id="ctmod">
+/* ===== Tab CÔNG CỤ: các công cụ hỗ trợ lâm sàng (không cần thông tin hành chính). Công cụ 1: Đề xuất xử trí CIN theo phác đồ khoa (ASCCP 2019) ===== */
+(function(){
+"use strict";
+var host=document.getElementById("p_ct"); if(!host) return;
+var TOOLS=[{id:"cin",name:"Xử trí CIN theo ASCCP 2019",sub:"Theo phác đồ khoa"}];
+var S={tool:"cin",mode:"init",age:"ge25",hist:"cin2",pap:"lsil",vis:"yes",fert:"no",persist:"no",margin:"neg",hyst:"no"};
+try{ var sv=JSON.parse(localStorage.getItem("npk_ct_cin")||"null"); if(sv) for(var k in sv) if(k in S) S[k]=sv[k]; }catch(e){}
+function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var LV={"Ưu tiên":"a","Khuyến cáo":"a","Bắt buộc":"b","Chấp nhận":"c","Không khuyến cáo":"d","Không chấp nhận":"d"};
+var LEEP="LEEP hoặc khoét chóp";
+function cin(){
+  var s=S, young=s.age==="lt25", init=s.mode==="init", G=[], recs=[], plan=[], head="", risk="", warn="", line=(young?"Dưới 25 tuổi":"Từ 25 tuổi")+" · ";
+  function g(key,label,opts){ G.push({key:key,label:label,opts:opts}); }
+  function R(l,t){ recs.push([l,t]); } function P(w,t){ plan.push([w,t]); }
+  g("age","Tuổi",[["lt25","Dưới 25 tuổi"],["ge25","Từ 25 tuổi"]]);
+  if(init){
+    g("hist","Kết quả sinh thiết (mô học)",[["cin1","CIN 1"],["cin2","CIN 2"],["cin3","CIN 3"],["hsil","HSIL (chưa rõ CIN 2/3)"]]);
+    if(s.hist==="cin1") g("pap","PAP trước sinh thiết",[["nilm","NILM, HPV (+)"],["ascus","ASC-US"],["lsil","LSIL"],["asch","ASC-H"],["hsil","HSIL"]]);
+    g("vis","Soi CTC thấy toàn bộ vùng chuyển tiếp và sang thương, nạo kênh < CIN 2",[["yes","Có"],["no","Không"]]);
+    g("fert","Mong muốn bảo tồn khả năng sinh sản và theo dõi sát được",[["yes","Có"],["no","Không"]]);
+    if(s.hist==="cin1"&&!young) g("persist","CIN 1 tồn tại từ 2 năm trở lên",[["no","Không"],["yes","Có"]]);
+  }else{
+    g("hyst","Phương pháp đã điều trị",[["no","LEEP / khoét chóp"],["yes","Cắt tử cung"]]);
+    if(s.hyst==="no") g("margin","Diện cắt và nạo kênh sau LEEP / khoét chóp",[["neg","Âm tính"],["pos","Dương tính CIN 2+"]]);
+    if(s.hyst==="no"&&s.margin==="pos") g("fert","Mong muốn bảo tồn khả năng sinh sản",[["yes","Có"],["no","Không"]]);
+  }
+  var hl={cin1:"CIN 1",cin2:"CIN 2",cin3:"CIN 3",hsil:"HSIL (CIN 2,3)"}[s.hist], pl={nilm:"NILM, HPV (+)",ascus:"ASC-US",lsil:"LSIL",asch:"ASC-H",hsil:"HSIL"}[s.pap];
+  var lowPap=["nilm","ascus","lsil"].indexOf(s.pap)>=0;
+  if(init){
+    line+=hl+(s.hist==="cin1"?" · PAP trước "+pl:"");
+    if(s.hist==="cin1"&&!young){
+      if(lowPap){
+        risk={nilm:"Nguy cơ CIN 3+: 0,7% sau 1 năm, 2,8% sau 5 năm",ascus:"Nguy cơ CIN 3+: 0,5% sau 1 năm, 2,6% sau 5 năm",lsil:"Nguy cơ CIN 3+: 0,7% sau 1 năm, 2,3% sau 5 năm"}[s.pap];
+        if(s.persist==="yes"){ head="Vẫn ưu tiên theo dõi"; R("Ưu tiên","Theo dõi, xét nghiệm HPV sau 1 năm"); R("Chấp nhận",LEEP); }
+        else { head="Theo dõi, HPV sau 1 năm"; R("Ưu tiên","Theo dõi bằng xét nghiệm HPV sau 1 năm"); }
+        P("1 năm","Xét nghiệm HPV"); P("Nếu HPV (+)","Soi CTC, xử trí theo kết quả sinh thiết"); P("Nếu HPV (−)","Quay lại tầm soát theo nguy cơ");
+      }else if(s.pap==="hsil"){
+        risk="Nguy cơ CIN 3+: 3,9% sau 1 năm, 6,5% sau 5 năm";
+        if(s.fert==="yes"){ head="Theo dõi sát"; R("Chấp nhận","Theo dõi, vì bệnh nhân muốn bảo tồn khả năng sinh sản và theo dõi sát được"); R("Chấp nhận",LEEP); }
+        else { head=LEEP; R("Khuyến cáo",LEEP); R("Chấp nhận","Theo dõi, chỉ khi bệnh nhân muốn bảo tồn sinh sản và theo dõi sát được"); }
+        P("1 năm","Soi CTC và xét nghiệm HPV"); P("2 năm","Nếu năm 1 âm tính: xét nghiệm HPV lại"); P("Mỗi 3 năm","Nếu HPV âm tính 2 năm liền"); P("Bất kỳ lúc nào","HPV (+): soi CTC lại. PAP HSIL ở năm 1 hoặc 2: "+LEEP);
+      }else{
+        risk="Nguy cơ CIN 3+: 1,4% sau 1 năm, 5,6% sau 5 năm";
+        if(s.vis==="yes"){ head="Theo dõi, HPV sau 1 năm"; R("Ưu tiên","Theo dõi bằng xét nghiệm HPV sau 1 năm"); R("Không khuyến cáo",LEEP); }
+        else { head="Cần hội chẩn"; warn="Phác đồ khoa chỉ nêu trường hợp ASC-H khi soi thấy toàn bộ vùng chuyển tiếp và nạo kênh âm tính. Trường hợp này nằm ngoài phác đồ, cần hội chẩn."; R("Chấp nhận","Hội chẩn khoa để quyết định"); }
+        P("1 năm","Xét nghiệm HPV"); P("2 năm","Nếu âm tính: xét nghiệm HPV lại"); P("Mỗi 3 năm","Nếu HPV tiếp tục âm tính"); P("Bất kỳ lúc nào","PAP HSIL ở năm 1 hoặc 2, hoặc ASC-H còn sau 2 năm: "+LEEP);
+      }
+    }else if(s.hist==="cin1"){
+      if(lowPap){ head="Theo dõi, PAP sau 1 năm"; R("Ưu tiên","Theo dõi bằng PAP sau 1 năm"); P("1 năm","PAP. HSIL trở lên: soi CTC"); P("2 năm","PAP lại nếu năm 1 từ LSIL trở xuống"); P("Sau 2 năm","NILM: tầm soát như nguy cơ trung bình. ASC-US trở lên: soi CTC"); }
+      else if(s.vis==="yes"){ head="Theo dõi"; R("Chấp nhận","Theo dõi, vì soi CTC thấy toàn bộ vùng chuyển tiếp và nạo kênh dưới CIN 2"); var w=s.pap==="hsil"?"Soi CTC và PAP":"PAP"; P("1 năm",w); P("2 năm",w); P("Sau 2 năm","PAP vẫn ASC-H hoặc HSIL: nên "+LEEP+". Sinh thiết CIN 2+: theo phác đồ CIN 2,3"); }
+      else { head=LEEP; R("Khuyến cáo",LEEP+", vì soi không thấy toàn bộ vùng chuyển tiếp hoặc sang thương"); }
+    }else if(!young){
+      if(s.hist==="cin3"){ head=LEEP; R("Bắt buộc",LEEP); R("Không chấp nhận","Theo dõi"); }
+      else if(s.hist==="hsil"){ head=LEEP; R("Ưu tiên",LEEP); R("Chấp nhận","Theo dõi bằng soi CTC và HPV sau 6 và 12 tháng"); }
+      else { head=LEEP; R("Khuyến cáo",LEEP);
+        if(s.fert==="yes"&&s.vis==="yes") R("Chấp nhận","Theo dõi, vì bệnh nhân lo về khả năng mang thai hơn lo ung thư, soi thấy toàn bộ vùng chuyển tiếp và nạo kênh không có CIN 2+");
+        else R("Không chấp nhận","Theo dõi, vì chưa đủ cả hai điều kiện: muốn bảo tồn sinh sản và soi thấy toàn bộ vùng chuyển tiếp"); }
+      R("Không chấp nhận","Cắt tử cung làm điều trị ban đầu");
+      if(s.hist!=="cin3"){ P("6 tháng","Soi CTC và xét nghiệm HPV"); P("12 tháng","Soi CTC và xét nghiệm HPV"); }
+    }else{
+      if(s.hist==="cin3"||s.vis==="no"){ head=LEEP; R("Khuyến cáo",LEEP); R("Không chấp nhận","Theo dõi"); }
+      else { if(s.hist==="cin2"){ head="Theo dõi"; R("Ưu tiên","Theo dõi bằng PAP và soi CTC sau 6 và 12 tháng"); R("Chấp nhận",LEEP); }
+        else { head="Theo dõi hoặc LEEP"; R("Chấp nhận",LEEP); R("Chấp nhận","Theo dõi bằng PAP và soi CTC sau 6 và 12 tháng"); }
+        P("6 tháng","PAP và soi CTC"); P("12 tháng","PAP và soi CTC"); P("Sau đó","PAP < ASC-H và sinh thiết < CIN 2: làm lại sau 1 năm. CIN 2 hoặc HSIL còn sau 2 năm: "+LEEP); }
+      risk="Dưới 30 tuổi, CIN 2 tự thoái triển đến 60% sau 24 tháng";
+    }
+  }else{
+    if(s.hyst==="yes"){ line+="Sau cắt tử cung"; head="HPV mỗi năm";
+      R("Khuyến cáo","Xét nghiệm HPV mỗi năm nếu có CIN 2,3 trên bệnh phẩm hoặc tiền căn cắt tử cung vì CIN 2,3");
+      R("Chấp nhận","Không cần theo dõi tiếp nếu bệnh phẩm từ CIN 1 trở xuống và không có tiền căn CIN 2+");
+      P("Mỗi năm","Xét nghiệm HPV. HPV (+): soi diện cắt âm đạo"); P("Sau 3 năm","HPV (−) 3 năm liền: HPV mỗi 3 năm, ít nhất 25 năm");
+    }else if(s.margin==="neg"){ line+="Sau LEEP / khoét chóp · diện cắt âm tính"; risk="Nguy cơ tái phát CIN 2+: 0,8% khi diện cắt âm tính hoặc HPV (−)";
+      if(young){ head="PAP sau 6 tháng"; R("Khuyến cáo","Xét nghiệm PAP sau 6 tháng"); P("6 tháng","PAP. HSIL hoặc ASC-H: soi CTC và sinh thiết. LSIL, ASC-US: có thể soi CTC"); P("Mỗi 6 tháng","PAP bình thường: PAP mỗi 6 tháng trong 3 năm"); P("Sau 3 năm","PAP mỗi năm. Từ 25 tuổi: HPV mỗi 3 năm, ít nhất 25 năm"); }
+      else { head="HPV sau 6 tháng"; R("Ưu tiên","Xét nghiệm HPV sau 6 tháng"); R("Chấp nhận","PAP nếu không làm được HPV"); P("6 tháng","HPV. HPV (+): soi CTC và sinh thiết"); P("Mỗi năm","HPV (−): HPV mỗi năm trong 3 năm"); P("Sau 3 năm","Vẫn âm tính: HPV mỗi 3 năm, ít nhất 25 năm"); }
+    }else{ line+="Sau LEEP / khoét chóp · diện cắt hoặc nạo kênh CIN 2+"; risk="Nguy cơ tái phát CIN 2+: 17% khi diện cắt dương tính, 28% khi HPV (+)";
+      if(young||s.fert==="yes"){ head="Theo dõi, HPV sau 6 tháng"; R("Ưu tiên","Xét nghiệm HPV sau 6 tháng"); R("Chấp nhận","Soi CTC và nạo kênh sau 6 tháng"); }
+      else { head="Khoét chóp lại hoặc theo dõi"; R("Chấp nhận","Khoét chóp lại"); R("Chấp nhận","Theo dõi bằng HPV sau 6 tháng (ưu tiên) hoặc soi CTC và nạo kênh sau 6 tháng"); }
+      P("6 tháng","HPV. HPV (+): soi CTC. Vẫn CIN 2+: khoét chóp lại, không khoét lại được thì cắt tử cung"); P("Mỗi năm","HPV (−): HPV mỗi năm trong 3 năm"); P("Sau 3 năm","Vẫn âm tính: HPV mỗi 3 năm, ít nhất 25 năm");
+    }
+  }
+  return {G:G,recs:recs,plan:plan,head:head,risk:risk,warn:warn,line:line};
+}
+function txt(r){ return r.line+"\nĐề xuất: "+r.head+"\n"+r.recs.map(function(x){return "- "+x[0]+": "+x[1];}).join("\n")+(r.plan.length?"\nTheo dõi: "+r.plan.map(function(x){return x[0]+": "+x[1];}).join("; "):"")+"\n(Theo phác đồ khoa, ASCCP 2019)"; }
+function draw(){
+  var r=cin(), h='<div class="ct"><div class="ct-tools">'+TOOLS.map(function(t){ return '<button type="button" class="ct-tool'+(t.id===S.tool?' on':'')+'" data-tool="'+t.id+'"><b>'+esc(t.name)+'</b><small>'+esc(t.sub)+'</small></button>'; }).join("")+'<div class="ct-tool soon"><b>Công cụ khác</b><small>Sẽ thêm sau</small></div></div>';
+  h+='<div class="ct-head"><div><h2>Xử trí CIN theo ASCCP 2019</h2><p>Theo phác đồ khoa dựa trên ASCCP 2019. Chỉ cần chọn thông tin lâm sàng, không cần thông tin bệnh nhân.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ct-tab'+(S.mode==="init"?" on":"")+'" data-k="mode" data-v="init">Xử trí ban đầu</button><button type="button" class="ct-tab'+(S.mode==="post"?" on":"")+'" data-k="mode" data-v="post">Theo dõi sau điều trị</button></div></div>';
+  h+='<div class="ct-grid"><div class="card ct-in">'+r.G.map(function(g){ return '<div class="ct-g"><div>'+esc(g.label)+'</div><div class="ct-ops">'+g.opts.map(function(o){ return '<button type="button" class="ct-op'+(S[g.key]===o[0]?" on":"")+'" data-k="'+g.key+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("")+'</div></div>'; }).join("")+'</div>';
+  h+='<div class="ct-out"><div class="ct-hero"><small>'+esc(r.line)+'</small><b>'+esc(r.head)+'</b>'+(r.risk?'<div>'+esc(r.risk)+'</div>':'')+'</div>';
+  h+='<div class="card ct-card"><h3>Các lựa chọn theo phác đồ</h3>'+r.recs.map(function(x){ return '<div class="ct-rec"><span class="ct-lv '+(LV[x[0]]||"c")+'">'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>'; }).join("")+'</div>';
+  h+='<div class="card ct-card"><h3>Lịch theo dõi nếu chọn theo dõi</h3>'+(r.plan.length?r.plan.map(function(x){ return '<div class="ct-pl"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'; }).join(""):'<div class="ct-pl"><span>Không khuyến cáo theo dõi trong trường hợp này</span></div>')+'</div>';
+  if(r.warn) h+='<div class="ct-warn">'+esc(r.warn)+'</div>';
+  h+='<button type="button" class="ct-copy" id="ctCopy">Chép đề xuất</button><p class="ct-foot">Công cụ chỉ gợi ý theo phác đồ, quyết định cuối cùng thuộc về bác sĩ điều trị. Bệnh nhân mang thai, suy giảm miễn dịch hoặc tổn thương tuyến không nằm trong phạm vi phác đồ này.</p></div></div></div>';
+  host.innerHTML=h; host.__r=r;
+}
+host.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||!host.contains(b)) return;
+  if(b.id==="ctCopy"){ var t=txt(host.__r); var ok=function(){ b.textContent="Đã chép ✓"; setTimeout(function(){ b.textContent="Chép đề xuất"; },1500); };
+    try{ navigator.clipboard.writeText(t).then(ok,function(){ fb(t); ok(); }); }catch(x){ fb(t); ok(); } return; }
+  if(b.dataset.tool){ S.tool=b.dataset.tool; draw(); return; }
+  if(b.dataset.k){ S[b.dataset.k]=b.dataset.v; try{ localStorage.setItem("npk_ct_cin",JSON.stringify(S)); }catch(x){} draw(); }
+});
+function fb(t){ try{ var ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }catch(x){} }
+draw();
+window.ctCin=cin;
+})();
+</script>
+
 </body></html>
